@@ -416,6 +416,85 @@ function clearKeyDirty(key: string): void {
   }
 }
 
+async function saveToDiskApi<T>(key: string, data: T): Promise<boolean> {
+  try {
+    const res = await fetch("/__portfolio-api/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, data }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function loadFromDiskApi(): Promise<Record<string, unknown> | null> {
+  for (const url of ["/__portfolio-api/load", "/portfolio-data.json"]) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) {
+        const json = await res.json();
+        if (json && typeof json === "object") {
+          return json as Record<string, unknown>;
+        }
+      }
+    } catch {
+      // try next source
+    }
+  }
+  return null;
+}
+
+function applyRecordToState(
+  record: Record<string, unknown>,
+  skipKeys: Set<string> = new Set()
+): void {
+  const updated: Partial<PortfolioState> = {};
+
+  if (!skipKeys.has(STORAGE_KEYS.PERSONAL) && record[STORAGE_KEYS.PERSONAL]) {
+    updated.personalInfo = {
+      ...DEFAULT_PERSONAL_INFO,
+      ...(record[STORAGE_KEYS.PERSONAL] as Partial<PersonalInfo>),
+    };
+    writeLocal(STORAGE_KEYS.PERSONAL, updated.personalInfo);
+  }
+  if (!skipKeys.has(STORAGE_KEYS.PROJECTS) && Array.isArray(record[STORAGE_KEYS.PROJECTS])) {
+    updated.projects = record[STORAGE_KEYS.PROJECTS] as ProjectItem[];
+    writeLocal(STORAGE_KEYS.PROJECTS, updated.projects);
+  }
+  if (!skipKeys.has(STORAGE_KEYS.EXPERIENCES) && Array.isArray(record[STORAGE_KEYS.EXPERIENCES])) {
+    updated.experiences = record[STORAGE_KEYS.EXPERIENCES] as ExperienceItem[];
+    writeLocal(STORAGE_KEYS.EXPERIENCES, updated.experiences);
+  }
+  if (!skipKeys.has(STORAGE_KEYS.CERTS) && Array.isArray(record[STORAGE_KEYS.CERTS])) {
+    updated.certs = record[STORAGE_KEYS.CERTS] as CertItem[];
+    writeLocal(STORAGE_KEYS.CERTS, updated.certs);
+  }
+  if (
+    !skipKeys.has(STORAGE_KEYS.SKILLS) &&
+    record[STORAGE_KEYS.SKILLS] &&
+    typeof record[STORAGE_KEYS.SKILLS] === "object"
+  ) {
+    updated.skills = {
+      ...DEFAULT_SKILLS,
+      ...(record[STORAGE_KEYS.SKILLS] as Record<string, string[]>),
+    };
+    writeLocal(STORAGE_KEYS.SKILLS, updated.skills);
+  }
+  if (!skipKeys.has(STORAGE_KEYS.COMPETITIVE) && record[STORAGE_KEYS.COMPETITIVE]) {
+    updated.competitiveStats = {
+      ...DEFAULT_COMPETITIVE_STATS,
+      ...(record[STORAGE_KEYS.COMPETITIVE] as Partial<CompetitiveStats>),
+    };
+    writeLocal(STORAGE_KEYS.COMPETITIVE, updated.competitiveStats);
+  }
+
+  if (Object.keys(updated).length > 0) {
+    updateGlobalState(updated);
+  }
+}
+
 function persistKey<K extends keyof PortfolioState>(
   storageKey: string,
   stateField: K,
@@ -424,9 +503,11 @@ function persistKey<K extends keyof PortfolioState>(
   writeLocal(storageKey, value);
   markKeyDirty(storageKey);
   updateGlobalState({ [stateField]: value } as Partial<PortfolioState>);
-  saveToSupabase(storageKey, value).then((ok) => {
-    if (ok) clearKeyDirty(storageKey);
-  });
+  Promise.all([saveToDiskApi(storageKey, value), saveToSupabase(storageKey, value)]).then(
+    ([diskOk, cloudOk]) => {
+      if (diskOk || cloudOk) clearKeyDirty(storageKey);
+    }
+  );
 }
 
 // ── Singleton Global Store ───────────────────────────────────────────────────
@@ -456,7 +537,23 @@ function initCloudSync() {
   if (hasInitializedCloud) return;
   hasInitializedCloud = true;
 
+  const syncFromDisk = () => {
+    const dirtyKeys = getDirtyKeys();
+    loadFromDiskApi().then((diskRecord) => {
+      if (diskRecord) {
+        applyRecordToState(diskRecord, dirtyKeys);
+      }
+    });
+  };
+
+  syncFromDisk();
+
   const dirtyKeys = getDirtyKeys();
+  const pushDirty = (key: string, val: unknown) => {
+    Promise.all([saveToDiskApi(key, val), saveToSupabase(key, val)]).then(([diskOk, cloudOk]) => {
+      if (diskOk || cloudOk) clearKeyDirty(key);
+    });
+  };
 
   // Initial load from Supabase (only apply non-null cloud rows for non-dirty keys)
   Promise.all([
@@ -471,54 +568,42 @@ function initCloudSync() {
       const updated: Partial<PortfolioState> = {};
 
       if (dirtyKeys.has(STORAGE_KEYS.PERSONAL)) {
-        saveToSupabase(STORAGE_KEYS.PERSONAL, globalState.personalInfo).then((ok) => {
-          if (ok) clearKeyDirty(STORAGE_KEYS.PERSONAL);
-        });
+        pushDirty(STORAGE_KEYS.PERSONAL, globalState.personalInfo);
       } else if (cloudPersonal.ok && cloudPersonal.data) {
         updated.personalInfo = { ...DEFAULT_PERSONAL_INFO, ...cloudPersonal.data };
         writeLocal(STORAGE_KEYS.PERSONAL, updated.personalInfo);
       }
 
       if (dirtyKeys.has(STORAGE_KEYS.PROJECTS)) {
-        saveToSupabase(STORAGE_KEYS.PROJECTS, globalState.projects).then((ok) => {
-          if (ok) clearKeyDirty(STORAGE_KEYS.PROJECTS);
-        });
+        pushDirty(STORAGE_KEYS.PROJECTS, globalState.projects);
       } else if (cloudProjects.ok && Array.isArray(cloudProjects.data)) {
         updated.projects = cloudProjects.data;
         writeLocal(STORAGE_KEYS.PROJECTS, cloudProjects.data);
       }
 
       if (dirtyKeys.has(STORAGE_KEYS.EXPERIENCES)) {
-        saveToSupabase(STORAGE_KEYS.EXPERIENCES, globalState.experiences).then((ok) => {
-          if (ok) clearKeyDirty(STORAGE_KEYS.EXPERIENCES);
-        });
+        pushDirty(STORAGE_KEYS.EXPERIENCES, globalState.experiences);
       } else if (cloudExperiences.ok && Array.isArray(cloudExperiences.data)) {
         updated.experiences = cloudExperiences.data;
         writeLocal(STORAGE_KEYS.EXPERIENCES, cloudExperiences.data);
       }
 
       if (dirtyKeys.has(STORAGE_KEYS.CERTS)) {
-        saveToSupabase(STORAGE_KEYS.CERTS, globalState.certs).then((ok) => {
-          if (ok) clearKeyDirty(STORAGE_KEYS.CERTS);
-        });
+        pushDirty(STORAGE_KEYS.CERTS, globalState.certs);
       } else if (cloudCerts.ok && Array.isArray(cloudCerts.data)) {
         updated.certs = cloudCerts.data;
         writeLocal(STORAGE_KEYS.CERTS, cloudCerts.data);
       }
 
       if (dirtyKeys.has(STORAGE_KEYS.SKILLS)) {
-        saveToSupabase(STORAGE_KEYS.SKILLS, globalState.skills).then((ok) => {
-          if (ok) clearKeyDirty(STORAGE_KEYS.SKILLS);
-        });
+        pushDirty(STORAGE_KEYS.SKILLS, globalState.skills);
       } else if (cloudSkills.ok && cloudSkills.data && typeof cloudSkills.data === "object") {
         updated.skills = { ...DEFAULT_SKILLS, ...cloudSkills.data };
         writeLocal(STORAGE_KEYS.SKILLS, updated.skills);
       }
 
       if (dirtyKeys.has(STORAGE_KEYS.COMPETITIVE)) {
-        saveToSupabase(STORAGE_KEYS.COMPETITIVE, globalState.competitiveStats).then((ok) => {
-          if (ok) clearKeyDirty(STORAGE_KEYS.COMPETITIVE);
-        });
+        pushDirty(STORAGE_KEYS.COMPETITIVE, globalState.competitiveStats);
       } else if (cloudCompetitive.ok && cloudCompetitive.data) {
         updated.competitiveStats = { ...DEFAULT_COMPETITIVE_STATS, ...cloudCompetitive.data };
         writeLocal(STORAGE_KEYS.COMPETITIVE, updated.competitiveStats);
@@ -530,8 +615,12 @@ function initCloudSync() {
     })
     .catch((err) => console.warn("Supabase fetch warning:", err));
 
-  // Cross-tab localStorage sync (when /admin and main page are in separate tabs)
+  // Sync across tabs & across different Chrome profiles when focusing the window
   if (typeof window !== "undefined") {
+    window.addEventListener("focus", syncFromDisk);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncFromDisk();
+    });
     window.addEventListener("storage", (e) => {
       if (!e.key || !e.newValue) return;
       if (e.key === `portfolio_${STORAGE_KEYS.PERSONAL}_v5`) {

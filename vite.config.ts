@@ -2,6 +2,7 @@ import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
+import fs from 'node:fs'
 
 import siteConfiguration from './.figma/make/site.json'
 
@@ -23,6 +24,7 @@ export default defineConfig(({ mode }) => {
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
+      portfolioPersistencePlugin(),
     ],
     resolve: {
       alias: {
@@ -33,7 +35,7 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
-      watch: { ignored: ['**/.figma/**'] },
+      watch: { ignored: ['**/.figma/**', '**/public/portfolio-data.json'] },
     },
     preview: {
       host: '0.0.0.0',
@@ -350,6 +352,68 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
         } catch (err) {
           next(err as Error)
         }
+      })
+    },
+  }
+}
+
+/**
+ * Persists /admin edits directly to public/portfolio-data.json during local dev
+ * so changes survive page refreshes, incognito windows, and production builds.
+ */
+function portfolioPersistencePlugin(): Plugin {
+  const dataFile = path.resolve(__dirname, 'public/portfolio-data.json')
+
+  function readStore(): Record<string, unknown> {
+    try {
+      if (!fs.existsSync(dataFile)) return {}
+      const raw = fs.readFileSync(dataFile, 'utf-8')
+      const parsed = JSON.parse(raw)
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {}
+    } catch {
+      return {}
+    }
+  }
+
+  function writeStore(store: Record<string, unknown>) {
+    fs.mkdirSync(path.dirname(dataFile), { recursive: true })
+    fs.writeFileSync(dataFile, JSON.stringify(store, null, 2), 'utf-8')
+  }
+
+  return {
+    name: 'portfolio-persistence',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__portfolio-api/load', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json')
+        res.setHeader('Cache-Control', 'no-store')
+        res.end(JSON.stringify(readStore()))
+      })
+
+      server.middlewares.use('/__portfolio-api/save', (req, res, next) => {
+        if (req.method !== 'POST') return next()
+        let body = ''
+        req.on('data', (chunk) => {
+          body += chunk
+        })
+        req.on('end', () => {
+          try {
+            const payload = JSON.parse(body || '{}') as { key?: string; data?: unknown }
+            if (!payload.key) {
+              res.statusCode = 400
+              res.end(JSON.stringify({ ok: false, error: 'Missing key' }))
+              return
+            }
+            const current = readStore()
+            current[payload.key] = payload.data
+            writeStore(current)
+            res.setHeader('Content-Type', 'application/json')
+            res.end(JSON.stringify({ ok: true }))
+          } catch (err) {
+            res.statusCode = 500
+            res.end(JSON.stringify({ ok: false, error: String(err) }))
+          }
+        })
       })
     },
   }

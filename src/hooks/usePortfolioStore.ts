@@ -640,9 +640,10 @@ function initCloudSync() {
   }
 
   // Supabase Realtime Listener
-  try {
-    supabase
-      .channel("portfolio_global_changes")
+  if (supabase) {
+    try {
+      supabase
+        .channel("portfolio_global_changes")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "portfolio_content" },
@@ -676,6 +677,7 @@ function initCloudSync() {
       .subscribe();
   } catch (err) {
     console.warn("Supabase realtime subscription warning:", err);
+  }
   }
 }
 

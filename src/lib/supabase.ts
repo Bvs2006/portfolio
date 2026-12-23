@@ -1,9 +1,13 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const SUPABASE_URL = "https://zmlbijflvrukttlrfhlo.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InptbGJpamZsdnJ1a3R0bHJmaGxvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzODg1NzEsImV4cCI6MjEwMDk2NDU3MX0.YXMDV-vgBL37ZDCitUBqxVcv5uR-1HFCV7FP-kInbA0";
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || "";
+const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || "";
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
 
 export interface CloudFetchResult<T> {
   ok: boolean;
@@ -12,6 +16,10 @@ export interface CloudFetchResult<T> {
 }
 
 export async function fetchFromSupabase<T>(key: string): Promise<CloudFetchResult<T>> {
+  if (!supabase) {
+    return { ok: false, data: null };
+  }
+
   try {
     const { data, error } = await supabase
       .from("portfolio_content")
@@ -49,6 +57,10 @@ export async function getFromSupabase<T>(key: string, fallback: T): Promise<T> {
 }
 
 export async function saveToSupabase<T>(key: string, data: T): Promise<boolean> {
+  if (!supabase) {
+    return false;
+  }
+
   try {
     const { error } = await supabase
       .from("portfolio_content")

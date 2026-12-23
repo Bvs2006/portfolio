@@ -15,6 +15,7 @@ import ScrollProgress from "./components/ScrollProgress";
 import CursorGlow from "./components/CursorGlow";
 import BackToTop from "./components/BackToTop";
 import ContactSection from "./components/ContactSection";
+import PortfolioRobotAgent from "./components/PortfolioRobotAgent";
 import { usePortfolioStore, ProjectItem, CertItem } from "./hooks/usePortfolioStore";
 import { useTheme } from "./hooks/useTheme";
 
@@ -256,6 +257,21 @@ export default function App() {
 
       {/* ── Live Date & Time Bottom Button ── */}
       <DateTimeWidget email={personalInfo.email} isDark={isDark} />
+
+      {/* ── Portfolio-Only Robot Agent ── */}
+      {!showWelcome && (
+        <PortfolioRobotAgent
+          isDark={isDark}
+          data={{
+            personalInfo: store.personalInfo,
+            projects: store.projects,
+            experiences: store.experiences,
+            certs: store.certs,
+            skills: store.skills,
+            competitiveStats: store.competitiveStats,
+          }}
+        />
+      )}
 
       {/* ── Certificate Preview Modal ── */}
       {selectedCert && (
@@ -1285,6 +1301,7 @@ export default function App() {
                 style={{ height: "100%" }}
               >
                 <div
+                  id={`project-card-${p.id}`}
                   style={{
                     background: cardBg,
                     backdropFilter: "blur(24px)",

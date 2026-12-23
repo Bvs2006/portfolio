@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { supabase, getFromSupabase, saveToSupabase } from "../lib/supabase";
+import { supabase, fetchFromSupabase, saveToSupabase } from "../lib/supabase";
 
 export interface ProjectItem {
   id: string;
@@ -365,7 +365,10 @@ function readLocal<T>(key: string, fallback: T): T {
     if (typeof fallback === "object" && fallback !== null && !Array.isArray(fallback)) {
       return { ...fallback, ...parsed };
     }
-    return Array.isArray(fallback) ? (Array.isArray(parsed) ? parsed : fallback) : parsed;
+    if (Array.isArray(fallback)) {
+      return (Array.isArray(parsed) ? parsed : fallback) as unknown as T;
+    }
+    return parsed as T;
   } catch {
     return fallback;
   }
@@ -377,6 +380,53 @@ function writeLocal<T>(key: string, val: T): void {
   } catch {
     // ignore
   }
+}
+
+const DIRTY_STORAGE_KEY = "portfolio_dirty_keys_v5";
+
+function getDirtyKeys(): Set<string> {
+  try {
+    const raw = localStorage.getItem(DIRTY_STORAGE_KEY);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function markKeyDirty(key: string): void {
+  try {
+    const dirty = getDirtyKeys();
+    dirty.add(key);
+    localStorage.setItem(DIRTY_STORAGE_KEY, JSON.stringify([...dirty]));
+  } catch {
+    // ignore
+  }
+}
+
+function clearKeyDirty(key: string): void {
+  try {
+    const dirty = getDirtyKeys();
+    if (dirty.delete(key)) {
+      localStorage.setItem(DIRTY_STORAGE_KEY, JSON.stringify([...dirty]));
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function persistKey<K extends keyof PortfolioState>(
+  storageKey: string,
+  stateField: K,
+  value: PortfolioState[K]
+): void {
+  writeLocal(storageKey, value);
+  markKeyDirty(storageKey);
+  updateGlobalState({ [stateField]: value } as Partial<PortfolioState>);
+  saveToSupabase(storageKey, value).then((ok) => {
+    if (ok) clearKeyDirty(storageKey);
+  });
 }
 
 // ── Singleton Global Store ───────────────────────────────────────────────────
@@ -406,44 +456,99 @@ function initCloudSync() {
   if (hasInitializedCloud) return;
   hasInitializedCloud = true;
 
-  // Initial load from Supabase
+  const dirtyKeys = getDirtyKeys();
+
+  // Initial load from Supabase (only apply non-null cloud rows for non-dirty keys)
   Promise.all([
-    getFromSupabase(STORAGE_KEYS.PERSONAL, DEFAULT_PERSONAL_INFO),
-    getFromSupabase(STORAGE_KEYS.PROJECTS, DEFAULT_PROJECTS),
-    getFromSupabase(STORAGE_KEYS.EXPERIENCES, DEFAULT_EXPERIENCES),
-    getFromSupabase(STORAGE_KEYS.CERTS, DEFAULT_CERTS),
-    getFromSupabase(STORAGE_KEYS.SKILLS, DEFAULT_SKILLS),
-    getFromSupabase(STORAGE_KEYS.COMPETITIVE, DEFAULT_COMPETITIVE_STATS),
+    fetchFromSupabase<PersonalInfo>(STORAGE_KEYS.PERSONAL),
+    fetchFromSupabase<ProjectItem[]>(STORAGE_KEYS.PROJECTS),
+    fetchFromSupabase<ExperienceItem[]>(STORAGE_KEYS.EXPERIENCES),
+    fetchFromSupabase<CertItem[]>(STORAGE_KEYS.CERTS),
+    fetchFromSupabase<Record<string, string[]>>(STORAGE_KEYS.SKILLS),
+    fetchFromSupabase<CompetitiveStats>(STORAGE_KEYS.COMPETITIVE),
   ])
     .then(([cloudPersonal, cloudProjects, cloudExperiences, cloudCerts, cloudSkills, cloudCompetitive]) => {
       const updated: Partial<PortfolioState> = {};
-      if (cloudPersonal) {
-        updated.personalInfo = { ...DEFAULT_PERSONAL_INFO, ...cloudPersonal };
+
+      if (dirtyKeys.has(STORAGE_KEYS.PERSONAL)) {
+        saveToSupabase(STORAGE_KEYS.PERSONAL, globalState.personalInfo).then((ok) => {
+          if (ok) clearKeyDirty(STORAGE_KEYS.PERSONAL);
+        });
+      } else if (cloudPersonal.ok && cloudPersonal.data) {
+        updated.personalInfo = { ...DEFAULT_PERSONAL_INFO, ...cloudPersonal.data };
         writeLocal(STORAGE_KEYS.PERSONAL, updated.personalInfo);
       }
-      if (cloudProjects && Array.isArray(cloudProjects)) {
-        updated.projects = cloudProjects;
-        writeLocal(STORAGE_KEYS.PROJECTS, cloudProjects);
+
+      if (dirtyKeys.has(STORAGE_KEYS.PROJECTS)) {
+        saveToSupabase(STORAGE_KEYS.PROJECTS, globalState.projects).then((ok) => {
+          if (ok) clearKeyDirty(STORAGE_KEYS.PROJECTS);
+        });
+      } else if (cloudProjects.ok && Array.isArray(cloudProjects.data)) {
+        updated.projects = cloudProjects.data;
+        writeLocal(STORAGE_KEYS.PROJECTS, cloudProjects.data);
       }
-      if (cloudExperiences && Array.isArray(cloudExperiences)) {
-        updated.experiences = cloudExperiences;
-        writeLocal(STORAGE_KEYS.EXPERIENCES, cloudExperiences);
+
+      if (dirtyKeys.has(STORAGE_KEYS.EXPERIENCES)) {
+        saveToSupabase(STORAGE_KEYS.EXPERIENCES, globalState.experiences).then((ok) => {
+          if (ok) clearKeyDirty(STORAGE_KEYS.EXPERIENCES);
+        });
+      } else if (cloudExperiences.ok && Array.isArray(cloudExperiences.data)) {
+        updated.experiences = cloudExperiences.data;
+        writeLocal(STORAGE_KEYS.EXPERIENCES, cloudExperiences.data);
       }
-      if (cloudCerts && Array.isArray(cloudCerts)) {
-        updated.certs = cloudCerts;
-        writeLocal(STORAGE_KEYS.CERTS, cloudCerts);
+
+      if (dirtyKeys.has(STORAGE_KEYS.CERTS)) {
+        saveToSupabase(STORAGE_KEYS.CERTS, globalState.certs).then((ok) => {
+          if (ok) clearKeyDirty(STORAGE_KEYS.CERTS);
+        });
+      } else if (cloudCerts.ok && Array.isArray(cloudCerts.data)) {
+        updated.certs = cloudCerts.data;
+        writeLocal(STORAGE_KEYS.CERTS, cloudCerts.data);
       }
-      if (cloudSkills && typeof cloudSkills === "object") {
-        updated.skills = { ...DEFAULT_SKILLS, ...cloudSkills };
+
+      if (dirtyKeys.has(STORAGE_KEYS.SKILLS)) {
+        saveToSupabase(STORAGE_KEYS.SKILLS, globalState.skills).then((ok) => {
+          if (ok) clearKeyDirty(STORAGE_KEYS.SKILLS);
+        });
+      } else if (cloudSkills.ok && cloudSkills.data && typeof cloudSkills.data === "object") {
+        updated.skills = { ...DEFAULT_SKILLS, ...cloudSkills.data };
         writeLocal(STORAGE_KEYS.SKILLS, updated.skills);
       }
-      if (cloudCompetitive) {
-        updated.competitiveStats = { ...DEFAULT_COMPETITIVE_STATS, ...cloudCompetitive };
+
+      if (dirtyKeys.has(STORAGE_KEYS.COMPETITIVE)) {
+        saveToSupabase(STORAGE_KEYS.COMPETITIVE, globalState.competitiveStats).then((ok) => {
+          if (ok) clearKeyDirty(STORAGE_KEYS.COMPETITIVE);
+        });
+      } else if (cloudCompetitive.ok && cloudCompetitive.data) {
+        updated.competitiveStats = { ...DEFAULT_COMPETITIVE_STATS, ...cloudCompetitive.data };
         writeLocal(STORAGE_KEYS.COMPETITIVE, updated.competitiveStats);
       }
-      updateGlobalState(updated);
+
+      if (Object.keys(updated).length > 0) {
+        updateGlobalState(updated);
+      }
     })
     .catch((err) => console.warn("Supabase fetch warning:", err));
+
+  // Cross-tab localStorage sync (when /admin and main page are in separate tabs)
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", (e) => {
+      if (!e.key || !e.newValue) return;
+      if (e.key === `portfolio_${STORAGE_KEYS.PERSONAL}_v5`) {
+        updateGlobalState({ personalInfo: readLocal(STORAGE_KEYS.PERSONAL, DEFAULT_PERSONAL_INFO) });
+      } else if (e.key === `portfolio_${STORAGE_KEYS.PROJECTS}_v5`) {
+        updateGlobalState({ projects: readLocal(STORAGE_KEYS.PROJECTS, DEFAULT_PROJECTS) });
+      } else if (e.key === `portfolio_${STORAGE_KEYS.EXPERIENCES}_v5`) {
+        updateGlobalState({ experiences: readLocal(STORAGE_KEYS.EXPERIENCES, DEFAULT_EXPERIENCES) });
+      } else if (e.key === `portfolio_${STORAGE_KEYS.CERTS}_v5`) {
+        updateGlobalState({ certs: readLocal(STORAGE_KEYS.CERTS, DEFAULT_CERTS) });
+      } else if (e.key === `portfolio_${STORAGE_KEYS.SKILLS}_v5`) {
+        updateGlobalState({ skills: readLocal(STORAGE_KEYS.SKILLS, DEFAULT_SKILLS) });
+      } else if (e.key === `portfolio_${STORAGE_KEYS.COMPETITIVE}_v5`) {
+        updateGlobalState({ competitiveStats: readLocal(STORAGE_KEYS.COMPETITIVE, DEFAULT_COMPETITIVE_STATS) });
+      }
+    });
+  }
 
   // Supabase Realtime Listener
   try {
@@ -501,17 +606,13 @@ export function usePortfolioStore() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   const updatePersonalInfo = (info: Partial<PersonalInfo>) => {
-    const next = { ...state.personalInfo, ...info };
-    writeLocal(STORAGE_KEYS.PERSONAL, next);
-    updateGlobalState({ personalInfo: next });
-    saveToSupabase(STORAGE_KEYS.PERSONAL, next);
+    const next = { ...globalState.personalInfo, ...info };
+    persistKey(STORAGE_KEYS.PERSONAL, "personalInfo", next);
   };
 
   const updateCompetitiveStats = (stats: Partial<CompetitiveStats>) => {
-    const next = { ...state.competitiveStats, ...stats };
-    writeLocal(STORAGE_KEYS.COMPETITIVE, next);
-    updateGlobalState({ competitiveStats: next });
-    saveToSupabase(STORAGE_KEYS.COMPETITIVE, next);
+    const next = { ...globalState.competitiveStats, ...stats };
+    persistKey(STORAGE_KEYS.COMPETITIVE, "competitiveStats", next);
   };
 
   const addProject = (project: Omit<ProjectItem, "id">) => {
@@ -519,24 +620,18 @@ export function usePortfolioStore() {
       ...project,
       id: `proj-${Date.now()}`,
     };
-    const next = [newProject, ...state.projects];
-    writeLocal(STORAGE_KEYS.PROJECTS, next);
-    updateGlobalState({ projects: next });
-    saveToSupabase(STORAGE_KEYS.PROJECTS, next);
+    const next = [newProject, ...globalState.projects];
+    persistKey(STORAGE_KEYS.PROJECTS, "projects", next);
   };
 
   const updateProject = (id: string, project: Partial<ProjectItem>) => {
-    const next = state.projects.map((p) => (p.id === id ? { ...p, ...project } : p));
-    writeLocal(STORAGE_KEYS.PROJECTS, next);
-    updateGlobalState({ projects: next });
-    saveToSupabase(STORAGE_KEYS.PROJECTS, next);
+    const next = globalState.projects.map((p) => (p.id === id ? { ...p, ...project } : p));
+    persistKey(STORAGE_KEYS.PROJECTS, "projects", next);
   };
 
   const deleteProject = (id: string) => {
-    const next = state.projects.filter((p) => p.id !== id);
-    writeLocal(STORAGE_KEYS.PROJECTS, next);
-    updateGlobalState({ projects: next });
-    saveToSupabase(STORAGE_KEYS.PROJECTS, next);
+    const next = globalState.projects.filter((p) => p.id !== id);
+    persistKey(STORAGE_KEYS.PROJECTS, "projects", next);
   };
 
   const addExperience = (exp: Omit<ExperienceItem, "id">) => {
@@ -544,24 +639,18 @@ export function usePortfolioStore() {
       ...exp,
       id: `exp-${Date.now()}`,
     };
-    const next = [newExp, ...(state.experiences || [])];
-    writeLocal(STORAGE_KEYS.EXPERIENCES, next);
-    updateGlobalState({ experiences: next });
-    saveToSupabase(STORAGE_KEYS.EXPERIENCES, next);
+    const next = [newExp, ...(globalState.experiences || [])];
+    persistKey(STORAGE_KEYS.EXPERIENCES, "experiences", next);
   };
 
   const updateExperience = (id: string, exp: Partial<ExperienceItem>) => {
-    const next = (state.experiences || []).map((e) => (e.id === id ? { ...e, ...exp } : e));
-    writeLocal(STORAGE_KEYS.EXPERIENCES, next);
-    updateGlobalState({ experiences: next });
-    saveToSupabase(STORAGE_KEYS.EXPERIENCES, next);
+    const next = (globalState.experiences || []).map((e) => (e.id === id ? { ...e, ...exp } : e));
+    persistKey(STORAGE_KEYS.EXPERIENCES, "experiences", next);
   };
 
   const deleteExperience = (id: string) => {
-    const next = (state.experiences || []).filter((e) => e.id !== id);
-    writeLocal(STORAGE_KEYS.EXPERIENCES, next);
-    updateGlobalState({ experiences: next });
-    saveToSupabase(STORAGE_KEYS.EXPERIENCES, next);
+    const next = (globalState.experiences || []).filter((e) => e.id !== id);
+    persistKey(STORAGE_KEYS.EXPERIENCES, "experiences", next);
   };
 
   const addCert = (cert: Omit<CertItem, "id">) => {
@@ -569,63 +658,38 @@ export function usePortfolioStore() {
       ...cert,
       id: `cert-${Date.now()}`,
     };
-    const next = [newCert, ...state.certs];
-    writeLocal(STORAGE_KEYS.CERTS, next);
-    updateGlobalState({ certs: next });
-    saveToSupabase(STORAGE_KEYS.CERTS, next);
+    const next = [newCert, ...globalState.certs];
+    persistKey(STORAGE_KEYS.CERTS, "certs", next);
   };
 
   const updateCert = (id: string, cert: Partial<CertItem>) => {
-    const next = state.certs.map((c) => (c.id === id ? { ...c, ...cert } : c));
-    writeLocal(STORAGE_KEYS.CERTS, next);
-    updateGlobalState({ certs: next });
-    saveToSupabase(STORAGE_KEYS.CERTS, next);
+    const next = globalState.certs.map((c) => (c.id === id ? { ...c, ...cert } : c));
+    persistKey(STORAGE_KEYS.CERTS, "certs", next);
   };
 
   const deleteCert = (id: string) => {
-    const next = state.certs.filter((c) => c.id !== id);
-    writeLocal(STORAGE_KEYS.CERTS, next);
-    updateGlobalState({ certs: next });
-    saveToSupabase(STORAGE_KEYS.CERTS, next);
+    const next = globalState.certs.filter((c) => c.id !== id);
+    persistKey(STORAGE_KEYS.CERTS, "certs", next);
   };
 
   const updateSkillCategory = (category: string, items: string[]) => {
-    const next = { ...state.skills, [category]: items };
-    writeLocal(STORAGE_KEYS.SKILLS, next);
-    updateGlobalState({ skills: next });
-    saveToSupabase(STORAGE_KEYS.SKILLS, next);
+    const next = { ...globalState.skills, [category]: items };
+    persistKey(STORAGE_KEYS.SKILLS, "skills", next);
   };
 
   const deleteSkillCategory = (category: string) => {
-    const next = { ...state.skills };
+    const next = { ...globalState.skills };
     delete next[category];
-    writeLocal(STORAGE_KEYS.SKILLS, next);
-    updateGlobalState({ skills: next });
-    saveToSupabase(STORAGE_KEYS.SKILLS, next);
+    persistKey(STORAGE_KEYS.SKILLS, "skills", next);
   };
 
   const resetToDefaults = () => {
-    const resetState: PortfolioState = {
-      personalInfo: DEFAULT_PERSONAL_INFO,
-      projects: DEFAULT_PROJECTS,
-      experiences: DEFAULT_EXPERIENCES,
-      certs: DEFAULT_CERTS,
-      skills: DEFAULT_SKILLS,
-      competitiveStats: DEFAULT_COMPETITIVE_STATS,
-    };
-    writeLocal(STORAGE_KEYS.PERSONAL, DEFAULT_PERSONAL_INFO);
-    writeLocal(STORAGE_KEYS.PROJECTS, DEFAULT_PROJECTS);
-    writeLocal(STORAGE_KEYS.EXPERIENCES, DEFAULT_EXPERIENCES);
-    writeLocal(STORAGE_KEYS.CERTS, DEFAULT_CERTS);
-    writeLocal(STORAGE_KEYS.SKILLS, DEFAULT_SKILLS);
-    writeLocal(STORAGE_KEYS.COMPETITIVE, DEFAULT_COMPETITIVE_STATS);
-    updateGlobalState(resetState);
-    saveToSupabase(STORAGE_KEYS.PERSONAL, DEFAULT_PERSONAL_INFO);
-    saveToSupabase(STORAGE_KEYS.PROJECTS, DEFAULT_PROJECTS);
-    saveToSupabase(STORAGE_KEYS.EXPERIENCES, DEFAULT_EXPERIENCES);
-    saveToSupabase(STORAGE_KEYS.CERTS, DEFAULT_CERTS);
-    saveToSupabase(STORAGE_KEYS.SKILLS, DEFAULT_SKILLS);
-    saveToSupabase(STORAGE_KEYS.COMPETITIVE, DEFAULT_COMPETITIVE_STATS);
+    persistKey(STORAGE_KEYS.PERSONAL, "personalInfo", DEFAULT_PERSONAL_INFO);
+    persistKey(STORAGE_KEYS.PROJECTS, "projects", DEFAULT_PROJECTS);
+    persistKey(STORAGE_KEYS.EXPERIENCES, "experiences", DEFAULT_EXPERIENCES);
+    persistKey(STORAGE_KEYS.CERTS, "certs", DEFAULT_CERTS);
+    persistKey(STORAGE_KEYS.SKILLS, "skills", DEFAULT_SKILLS);
+    persistKey(STORAGE_KEYS.COMPETITIVE, "competitiveStats", DEFAULT_COMPETITIVE_STATS);
   };
 
   const exportAllData = () => {
@@ -647,38 +711,30 @@ export function usePortfolioStore() {
   const importAllData = (jsonStr: string) => {
     try {
       const data = JSON.parse(jsonStr);
-      const updated: Partial<PortfolioState> = {};
       if (data.personalInfo) {
-        updated.personalInfo = { ...DEFAULT_PERSONAL_INFO, ...data.personalInfo };
-        writeLocal(STORAGE_KEYS.PERSONAL, updated.personalInfo);
-        saveToSupabase(STORAGE_KEYS.PERSONAL, updated.personalInfo);
+        persistKey(STORAGE_KEYS.PERSONAL, "personalInfo", {
+          ...DEFAULT_PERSONAL_INFO,
+          ...data.personalInfo,
+        });
       }
       if (data.projects && Array.isArray(data.projects)) {
-        updated.projects = data.projects;
-        writeLocal(STORAGE_KEYS.PROJECTS, data.projects);
-        saveToSupabase(STORAGE_KEYS.PROJECTS, data.projects);
+        persistKey(STORAGE_KEYS.PROJECTS, "projects", data.projects);
       }
       if (data.experiences && Array.isArray(data.experiences)) {
-        updated.experiences = data.experiences;
-        writeLocal(STORAGE_KEYS.EXPERIENCES, data.experiences);
-        saveToSupabase(STORAGE_KEYS.EXPERIENCES, data.experiences);
+        persistKey(STORAGE_KEYS.EXPERIENCES, "experiences", data.experiences);
       }
       if (data.certs && Array.isArray(data.certs)) {
-        updated.certs = data.certs;
-        writeLocal(STORAGE_KEYS.CERTS, data.certs);
-        saveToSupabase(STORAGE_KEYS.CERTS, data.certs);
+        persistKey(STORAGE_KEYS.CERTS, "certs", data.certs);
       }
       if (data.skills && typeof data.skills === "object") {
-        updated.skills = { ...DEFAULT_SKILLS, ...data.skills };
-        writeLocal(STORAGE_KEYS.SKILLS, updated.skills);
-        saveToSupabase(STORAGE_KEYS.SKILLS, updated.skills);
+        persistKey(STORAGE_KEYS.SKILLS, "skills", { ...DEFAULT_SKILLS, ...data.skills });
       }
       if (data.competitiveStats) {
-        updated.competitiveStats = { ...DEFAULT_COMPETITIVE_STATS, ...data.competitiveStats };
-        writeLocal(STORAGE_KEYS.COMPETITIVE, updated.competitiveStats);
-        saveToSupabase(STORAGE_KEYS.COMPETITIVE, updated.competitiveStats);
+        persistKey(STORAGE_KEYS.COMPETITIVE, "competitiveStats", {
+          ...DEFAULT_COMPETITIVE_STATS,
+          ...data.competitiveStats,
+        });
       }
-      updateGlobalState(updated);
       return { success: true };
     } catch (err: unknown) {
       return { success: false, error: (err as Error).message };

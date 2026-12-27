@@ -38,19 +38,32 @@ const ROLES = [
   "Next.js, TypeScript & PostgreSQL",
 ];
 
+function isLittleWorldRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  const search = window.location.search.toLowerCase();
+  return (
+    path.includes("/littleworld") ||
+    path.includes("/little-world") ||
+    hash.includes("littleworld") ||
+    search.includes("littleworld=true")
+  );
+}
+
 export default function App() {
   const store = usePortfolioStore();
   const { isDark, toggleTheme } = useTheme();
   const [activeSection, setActiveSection] = useState("about");
   const [scrolled, setScrolled] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(() => !isLittleWorldRoute());
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedCert, setSelectedCert] = useState<CertItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [projectFilter, setProjectFilter] = useState("All");
   const [skillSearch, setSkillSearch] = useState("");
   const [emailCopied, setEmailCopied] = useState(false);
-  const [showLittleWorld, setShowLittleWorld] = useState(false);
+  const [showLittleWorld, setShowLittleWorld] = useState(() => isLittleWorldRoute());
 
   // Typewriter rotating roles
   const [roleIndex, setRoleIndex] = useState(0);
@@ -77,6 +90,11 @@ export default function App() {
       const hash = window.location.hash.toLowerCase();
       const search = window.location.search.toLowerCase();
       setIsAdmin(path.includes("/admin") || hash.includes("admin") || search.includes("admin=true"));
+      const littleWorldActive = isLittleWorldRoute();
+      setShowLittleWorld(littleWorldActive);
+      if (littleWorldActive) {
+        setShowWelcome(false);
+      }
     };
 
     window.addEventListener("popstate", handleUrlChange);
@@ -154,6 +172,22 @@ export default function App() {
     if (window.location.hash.includes("admin")) {
       window.location.hash = "";
     } else {
+      window.history.pushState(null, "", "/");
+    }
+  };
+
+  const handleOpenLittleWorld = () => {
+    setShowLittleWorld(true);
+    if (!isLittleWorldRoute()) {
+      window.history.pushState(null, "", "/littleworld");
+    }
+  };
+
+  const handleCloseLittleWorld = () => {
+    setShowLittleWorld(false);
+    if (window.location.hash.toLowerCase().includes("littleworld")) {
+      window.location.hash = "";
+    } else if (isLittleWorldRoute()) {
       window.history.pushState(null, "", "/");
     }
   };
@@ -282,7 +316,7 @@ export default function App() {
       {/* ── Little World Overhead Room Experience ── */}
       <LittleWorld
         isOpen={showLittleWorld}
-        onClose={() => setShowLittleWorld(false)}
+        onClose={handleCloseLittleWorld}
         data={{
           personalInfo: store.personalInfo,
           projects: store.projects,
@@ -676,7 +710,7 @@ export default function App() {
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
           <button
             type="button"
-            onClick={() => setShowLittleWorld(true)}
+            onClick={handleOpenLittleWorld}
             style={{
               fontFamily: "var(--font-mono)",
               fontSize: "0.72rem",

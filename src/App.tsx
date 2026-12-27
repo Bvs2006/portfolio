@@ -16,6 +16,7 @@ import CursorGlow from "./components/CursorGlow";
 import BackToTop from "./components/BackToTop";
 import ContactSection from "./components/ContactSection";
 import PortfolioRobotAgent from "./components/PortfolioRobotAgent";
+import LittleWorld from "./components/LittleWorld";
 import { usePortfolioStore, ProjectItem, CertItem } from "./hooks/usePortfolioStore";
 import { useTheme } from "./hooks/useTheme";
 
@@ -49,6 +50,7 @@ export default function App() {
   const [projectFilter, setProjectFilter] = useState("All");
   const [skillSearch, setSkillSearch] = useState("");
   const [emailCopied, setEmailCopied] = useState(false);
+  const [showLittleWorld, setShowLittleWorld] = useState(false);
 
   // Typewriter rotating roles
   const [roleIndex, setRoleIndex] = useState(0);
@@ -170,25 +172,29 @@ export default function App() {
 
   const { personalInfo, projects, certs, skills } = store;
 
-  // Theme dynamic colors
-  const bgMain = isDark ? "#040806" : "#f8f9fc";
-  const textMain = isDark ? "#ffffff" : "#0f172a";
-  const textMuted = isDark ? "#94a3b8" : "#64748b";
-  const cardBg = isDark ? "rgba(8, 20, 16, 0.8)" : "rgba(255, 255, 255, 0.88)";
-  const cardBorder = isDark ? "rgba(52, 211, 153, 0.16)" : "rgba(16, 185, 129, 0.15)";
-  const navBg = isDark
-    ? scrolled ? "rgba(4, 8, 6, 0.9)" : "transparent"
-    : scrolled ? "rgba(255, 255, 255, 0.92)" : "transparent";
+  // Sync theme attribute on <html> for global CSS variables
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  }, [isDark]);
+
+  // Theme tokens sourced from CSS custom properties (src/index.css)
+  const bgMain = "var(--bg-main)";
+  const textMain = "var(--text-main)";
+  const textMuted = "var(--text-muted)";
+  const cardBg = "var(--bg-card)";
+  const cardBorder = "var(--border-card)";
+  const navBg = scrolled ? "var(--nav-bg)" : "transparent";
 
   return (
     <div
+      data-theme={isDark ? "dark" : "light"}
       style={{
         position: "relative",
         minHeight: "100vh",
         background: bgMain,
         color: textMain,
         overflowX: "hidden",
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "var(--font-sans)",
         transition: "background 0.35s ease, color 0.35s ease",
       }}
     >
@@ -259,7 +265,7 @@ export default function App() {
       <DateTimeWidget email={personalInfo.email} isDark={isDark} />
 
       {/* ── Portfolio-Only Robot Agent ── */}
-      {!showWelcome && (
+      {!showWelcome && !showLittleWorld && (
         <PortfolioRobotAgent
           isDark={isDark}
           data={{
@@ -272,6 +278,20 @@ export default function App() {
           }}
         />
       )}
+
+      {/* ── Little World Overhead Room Experience ── */}
+      <LittleWorld
+        isOpen={showLittleWorld}
+        onClose={() => setShowLittleWorld(false)}
+        data={{
+          personalInfo: store.personalInfo,
+          projects: store.projects,
+          experiences: store.experiences,
+          certs: store.certs,
+          skills: store.skills,
+          competitiveStats: store.competitiveStats,
+        }}
+      />
 
       {/* ── Certificate Preview Modal ── */}
       {selectedCert && (
@@ -652,8 +672,32 @@ export default function App() {
           ))}
         </div>
 
-        {/* Action Buttons: Theme Toggle + Resume + Mobile Toggle */}
+        {/* Action Buttons: Little World + Theme Toggle + Resume + Mobile Toggle */}
         <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+          <button
+            type="button"
+            onClick={() => setShowLittleWorld(true)}
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.72rem",
+              fontWeight: 700,
+              color: "#fff7ed",
+              background: "linear-gradient(135deg, rgba(249, 115, 22, 0.85), rgba(245, 158, 11, 0.85))",
+              border: "1px solid rgba(251, 146, 60, 0.6)",
+              borderRadius: "10px",
+              padding: "0.48rem 0.85rem",
+              cursor: "pointer",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              boxShadow: "0 4px 16px rgba(249, 115, 22, 0.28)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            <span>🛋️</span>
+            <span>Little World</span>
+          </button>
+
           {/* Dark / Light Mode Toggle */}
           <ThemeToggle
             isDark={isDark}
@@ -859,22 +903,22 @@ export default function App() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0.5rem",
-                background: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(99, 102, 241, 0.08)",
-                border: `1px solid ${isDark ? "rgba(99, 102, 241, 0.35)" : "rgba(99, 102, 241, 0.25)"}`,
+                background: isDark ? "rgba(6, 182, 212, 0.1)" : "rgba(2, 132, 199, 0.08)",
+                border: "1px solid var(--border-glow)",
                 borderRadius: "999px",
                 padding: "0.4rem 1rem",
                 marginBottom: "1.5rem",
               }}
             >
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#06b6d4", boxShadow: "0 0 10px #06b6d4" }} />
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.7rem", color: isDark ? "#e2e8f0" : "#4338ca", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
+              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--accent-secondary)", boxShadow: "0 0 10px var(--accent-secondary)" }} />
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", color: isDark ? "#e2e8f0" : "var(--accent-highlight)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
                 {personalInfo.title}
               </span>
             </div>
 
             <h1
               style={{
-                fontFamily: "'Outfit', sans-serif",
+                fontFamily: "var(--font-heading)",
                 fontSize: "clamp(3rem, 7vw, 5.8rem)",
                 lineHeight: 1.05,
                 fontWeight: 900,
@@ -900,15 +944,15 @@ export default function App() {
                 minHeight: "28px",
               }}
             >
-              <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.72rem", color: "#34d399", fontWeight: 700 }}>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--accent-primary)", fontWeight: 700 }}>
                 &gt;
               </span>
               <span
                 style={{
-                  fontFamily: "'JetBrains Mono', monospace",
+                  fontFamily: "var(--font-mono)",
                   fontSize: "clamp(0.85rem, 1.5vw, 1.05rem)",
                   fontWeight: 700,
-                  color: isDark ? "#38bdf8" : "#0284c7",
+                  color: "var(--accent-highlight)",
                   letterSpacing: "0.02em",
                 }}
               >
@@ -1027,105 +1071,111 @@ export default function App() {
             </div>
           </div>
 
-          {/* 3D Levitating Profile Console */}
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <Card3D maxTilt={16} accentColor="#6366f1" isDark={isDark} style={{ maxWidth: 460, width: "100%" }}>
+          {/* Hero Portrait Showcase (Right Card Removed) */}
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+            <div
+              style={{
+                position: "relative",
+                width: "min(430px, 100%)",
+                aspectRatio: "4 / 4.6",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {/* Ambient Cyan / Purple Rim Glow matching the portrait */}
               <div
                 style={{
-                  background: cardBg,
-                  backdropFilter: "blur(24px)",
-                  WebkitBackdropFilter: "blur(24px)",
-                  border: `1px solid ${isDark ? "rgba(99, 102, 241, 0.35)" : "rgba(99, 102, 241, 0.25)"}`,
-                  borderRadius: "28px",
-                  padding: "2rem",
+                  position: "absolute",
+                  inset: "8%",
+                  borderRadius: "999px",
+                  background:
+                    "radial-gradient(circle at 30% 45%, rgba(6, 182, 212, 0.32), transparent 55%), radial-gradient(circle at 75% 45%, rgba(168, 85, 247, 0.28), transparent 55%)",
+                  filter: "blur(36px)",
+                  pointerEvents: "none",
+                }}
+              />
+
+              {/* Frameless Seamless Portrait Container */}
+              <div
+                style={{
+                  position: "relative",
+                  width: "100%",
+                  height: "100%",
+                  borderRadius: "36px",
+                  overflow: "hidden",
                   boxShadow: isDark
-                    ? "0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(99, 102, 241, 0.25)"
-                    : "0 25px 60px rgba(99, 102, 241, 0.12)",
-                  transformStyle: "preserve-3d",
+                    ? "0 30px 70px rgba(0, 0, 0, 0.75)"
+                    : "0 25px 60px rgba(15, 23, 42, 0.18)",
+                  border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(15, 23, 42, 0.1)"}`,
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" }}>
-                  <div style={{ display: "flex", gap: "6px" }}>
-                    <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#f43f5e" }} />
-                    <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#f59e0b" }} />
-                    <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#10b981" }} />
-                  </div>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: textMuted, letterSpacing: "0.1em" }}>
-                    srujith_core.sh
-                  </span>
-                </div>
+                <img
+                  src="/profile-hero.jpg"
+                  alt={personalInfo.name}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "center 18%",
+                    display: "block",
+                  }}
+                />
 
-                <div style={{ display: "flex", gap: "1.25rem", alignItems: "center", marginBottom: "1.5rem", transform: "translateZ(25px)" }}>
-                  <div
-                    style={{
-                      width: 68,
-                      height: 68,
-                      borderRadius: "20px",
-                      background: "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
-                      padding: "2px",
-                      boxShadow: "0 0 25px rgba(99, 102, 241, 0.5)",
-                    }}
-                  >
-                    <img
-                      src={personalInfo.github ? `${personalInfo.github}.png` : "https://github.com/Bvs2006.png"}
-                      alt={personalInfo.name}
-                      style={{ width: "100%", height: "100%", borderRadius: "18px", objectFit: "cover" }}
-                    />
-                  </div>
-                  <div>
-                    <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.3rem", fontWeight: 800, color: textMain, margin: 0 }}>
-                      {personalInfo.name}
-                    </h3>
-                    <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.7rem", color: "#38bdf8", margin: "2px 0 0 0" }}>
-                      @{(personalInfo.university || "Aditya University").split(",")[0]}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Code Snippet */}
+                {/* Smooth Bottom Vignette Fade */}
                 <div
                   style={{
-                    background: isDark ? "rgba(5, 5, 10, 0.75)" : "rgba(241, 245, 249, 0.8)",
-                    borderRadius: "16px",
-                    padding: "1.1rem",
-                    border: `1px solid ${cardBorder}`,
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "0.72rem",
-                    lineHeight: 1.6,
-                    transform: "translateZ(35px)",
-                    marginBottom: "1.5rem",
+                    position: "absolute",
+                    inset: 0,
+                    background: isDark
+                      ? "linear-gradient(to top, rgba(3, 20, 14, 0.92) 0%, rgba(3, 20, 14, 0.25) 28%, transparent 55%)"
+                      : "linear-gradient(to top, rgba(15, 23, 42, 0.7) 0%, rgba(15, 23, 42, 0.15) 28%, transparent 55%)",
+                    pointerEvents: "none",
+                  }}
+                />
+
+                {/* Minimal Floating Status Pill */}
+                <div
+                  style={{
+                    position: "absolute",
+                    bottom: "1.25rem",
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.5rem",
+                    padding: "0.45rem 1rem",
+                    borderRadius: "999px",
+                    background: "rgba(6, 18, 13, 0.78)",
+                    backdropFilter: "blur(14px)",
+                    WebkitBackdropFilter: "blur(14px)",
+                    border: "1px solid rgba(52, 211, 153, 0.35)",
+                    whiteSpace: "nowrap",
                   }}
                 >
-                  <p style={{ margin: 0, color: isDark ? "#a5b4fc" : "#4338ca" }}>
-                    <span style={{ color: "#f43f5e" }}>const</span> engineer = {"{"}
-                  </p>
-                  <p style={{ margin: 0, paddingLeft: "1rem", color: textMain }}>
-                    focus: <span style={{ color: "#0284c7" }}>"AI / ML & Systems"</span>,
-                  </p>
-                  <p style={{ margin: 0, paddingLeft: "1rem", color: textMain }}>
-                    cgpa: <span style={{ color: "#f59e0b" }}>{personalInfo.cgpa}</span>,
-                  </p>
-                  <p style={{ margin: 0, paddingLeft: "1rem", color: textMain }}>
-                    solvedProblems: <span style={{ color: "#10b981" }}>"{personalInfo.problemsCount}"</span>,
-                  </p>
-                  <p style={{ margin: 0, paddingLeft: "1rem", color: textMain }}>
-                    status: <span style={{ color: "#06b6d4" }}>"Open for Roles"</span>,
-                  </p>
-                  <p style={{ margin: 0, color: isDark ? "#a5b4fc" : "#4338ca" }}>{"};"}</p>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem", transform: "translateZ(30px)" }}>
-                  <div style={{ background: isDark ? "rgba(255, 255, 255, 0.04)" : "rgba(99, 102, 241, 0.05)", borderRadius: "14px", padding: "0.85rem", border: `1px solid ${cardBorder}` }}>
-                    <p style={{ fontSize: "0.62rem", fontFamily: "'JetBrains Mono', monospace", color: textMuted, margin: 0, textTransform: "uppercase" }}>Core Stack</p>
-                    <p style={{ fontSize: "0.9rem", fontWeight: 800, color: isDark ? "#a5b4fc" : "#4338ca", margin: "4px 0 0 0", fontFamily: "'Outfit', sans-serif" }}>C++ · Py · React</p>
-                  </div>
-                  <div style={{ background: isDark ? "rgba(255, 255, 255, 0.04)" : "rgba(99, 102, 241, 0.05)", borderRadius: "14px", padding: "0.85rem", border: `1px solid ${cardBorder}` }}>
-                    <p style={{ fontSize: "0.62rem", fontFamily: "'JetBrains Mono', monospace", color: textMuted, margin: 0, textTransform: "uppercase" }}>Certifications</p>
-                    <p style={{ fontSize: "0.9rem", fontWeight: 800, color: "#38bdf8", margin: "4px 0 0 0", fontFamily: "'Outfit', sans-serif" }}>{(certs || []).length} Credentials</p>
-                  </div>
+                  <span
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: "50%",
+                      background: "#10b981",
+                      boxShadow: "0 0 10px #10b981",
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: "0.66rem",
+                      fontWeight: 700,
+                      color: "#ecfdf5",
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    OPEN TO AI/ML & FULL-STACK ROLES
+                  </span>
                 </div>
               </div>
-            </Card3D>
+            </div>
           </div>
         </div>
       </section>

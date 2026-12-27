@@ -1,12 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Syne:wght@700;800&family=Young+Serif&family=Figtree:wght@400;600&display=swap');
 @import 'tailwindcss';
 
 :root {
-  --bg-dark: #03140e;
-  --bg-surface: #061c14;
-  --bg-card: rgba(10, 24, 18, 0.78);
+  /* Typography Tokens */
+  --font-display: 'Syne', 'Outfit', sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Dark Theme Tokens (Default) */
+  --bg-main: #040908;
+  --bg-dark: #040908;
+  --bg-surface: #081310;
+  --bg-card: rgba(9, 20, 17, 0.78);
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-glow: rgba(99, 102, 241, 0.3);
+  --border-card: rgba(45, 212, 191, 0.16);
+  --border-glow: rgba(16, 185, 129, 0.35);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --nav-bg: rgba(4, 9, 8, 0.86);
+
+  /* Unified Accent Palette */
+  --accent-primary: #10b981;
+  --accent-secondary: #06b6d4;
+  --accent-highlight: #38bdf8;
   --accent-indigo: #6366f1;
   --accent-cyan: #06b6d4;
   --accent-emerald: #10b981;
@@ -14,11 +31,29 @@
   --accent-amber: #f59e0b;
 }
 
+[data-theme="light"] {
+  --bg-main: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-card: rgba(15, 118, 110, 0.16);
+  --border-glow: rgba(6, 182, 212, 0.28);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --nav-bg: rgba(244, 247, 251, 0.9);
+  --accent-primary: #059669;
+  --accent-secondary: #0284c7;
+  --accent-highlight: #0369a1;
+}
+
 html, body, #root {
   min-height: 100%;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   overflow-x: hidden;
-  background-color: var(--bg-dark);
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -51,16 +86,16 @@ html, body, #root {
 }
 
 h1, h2, h3, h4, .font-heading {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-heading);
   letter-spacing: -0.025em;
 }
 
 .font-mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .font-display {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-display);
 }
 
 /* ── Ultra-Realistic Glass & Specular Effects ── */
@@ -162,17 +197,17 @@ h1, h2, h3, h4, .font-heading {
 
 /* ── Realistic Chrome / Satin Text Gradients ── */
 .gradient-name-dark {
-  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 30%, #a5b4fc 55%, #6366f1 80%, #06b6d4 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #cffafe 32%, #34d399 68%, #06b6d4 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
   display: inline-block;
-  filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.35));
+  filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.32));
 }
 
 .gradient-name-light {
-  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #0284c7 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #0f766e 45%, #0284c7 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

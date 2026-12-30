@@ -277,3 +277,74 @@ h1, h2, h3, h4, .font-heading {
   color: transparent;
   display: inline-block;
 }
+
+@keyframes waterBubbleRise {
+  0% {
+    transform: translate3d(0, 108vh, 0) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0) scale(1);
+    opacity: 0.65;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(-10px, -14vh, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+.water-bubble {
+  animation-name: waterBubbleRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes causticDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2%, 1.5%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.water-caustics {
+  animation: causticDrift 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .resume-modal-backdrop,
+  .resume-sheet,
+  .resume-printable,
+  .resume-printable * {
+    visibility: visible;
+  }
+  .resume-modal-backdrop {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .resume-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import { PortfolioSnapshot } from "../utils/portfolioAgentEngine";
 interface LittleWorldProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenResume?: () => void;
   data: PortfolioSnapshot;
 }
 
@@ -15,7 +16,7 @@ interface SceneChapter {
   y: number;
   zoom: number;
   heading: string;
-  renderBody: (data: PortfolioSnapshot) => ReactNode;
+  renderBody: (data: PortfolioSnapshot, onOpenResume?: () => void) => ReactNode;
 }
 
 const CHAPTERS: SceneChapter[] = [
@@ -28,8 +29,9 @@ const CHAPTERS: SceneChapter[] = [
     heading: "Little World",
     renderBody: () => (
       <p style={{ margin: 0, color: "rgba(243, 231, 218, 0.9)" }}>
-        I’m Venkata Srujith, an AI/ML engineer and full-stack developer. Scroll smoothly through
-        the room, use the chapter rail, or tap any glowing spot on an object.
+        I’m Venkata Srujith, an AI/ML engineer and full-stack developer. Scroll through the room,
+        use the chapter rail, or tap any glowing marker on an object to inspect that part of my
+        journey.
       </p>
     ),
   },
@@ -42,9 +44,10 @@ const CHAPTERS: SceneChapter[] = [
     heading: "About me",
     renderBody: ({ personalInfo }) => (
       <p style={{ margin: 0, color: "rgba(243, 231, 218, 0.9)" }}>
-        B.Tech student in AI &amp; Machine Learning at {personalInfo.university.split(",")[0]} (CGPA{" "}
-        {personalInfo.cgpa}). I build AI-powered web apps and open-source tools, and I’m a Red Hat
-        Certified System Administrator.
+        B.Tech student in Artificial Intelligence &amp; Machine Learning at{" "}
+        {personalInfo.university.split(",")[0]} (2024–2028, CGPA {personalInfo.cgpa}). I build
+        LLM applications, multi-agent systems, and full-stack web software, and I’m a Red Hat
+        Certified System Administrator (RHCSA).
       </p>
     ),
   },
@@ -55,29 +58,11 @@ const CHAPTERS: SceneChapter[] = [
     y: 0.5,
     zoom: 2.2,
     heading: "Featured projects",
-    renderBody: () => (
+    renderBody: ({ projects }) => (
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {[
-          {
-            title: "TORUS AI",
-            url: "https://torusai.vercel.app",
-            desc: "Turns an idea into a project architecture, stack and build guide. Led a team of 6 in a 7-day hackathon.",
-          },
-          {
-            title: "AgentForge",
-            desc: "No-code AI automation with IBM Granite, Langflow and FastAPI.",
-          },
-          {
-            title: "WhistleCode",
-            desc: "AI automation platform that records and runs tasks.",
-          },
-          {
-            title: "Emporium",
-            desc: "Multi-vendor e-commerce with role-based sign-in.",
-          },
-        ].map((p) => (
+        {projects.slice(0, 3).map((p) => (
           <div
-            key={p.title}
+            key={p.id}
             style={{
               padding: "10px 12px",
               borderRadius: "12px",
@@ -86,17 +71,17 @@ const CHAPTERS: SceneChapter[] = [
             }}
           >
             <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "#fff7ed" }}>
-              {p.url ? (
+              {p.demoUrl || p.githubUrl ? (
                 <a
-                  href={p.url}
+                  href={p.demoUrl || p.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ color: "#e0673c", textDecoration: "none" }}
                 >
-                  {p.title} ↗
+                  {p.name} ↗
                 </a>
               ) : (
-                p.title
+                p.name
               )}
             </div>
             <div style={{ fontSize: "0.82rem", color: "rgba(243, 231, 218, 0.78)", marginTop: "3px" }}>
@@ -117,9 +102,9 @@ const CHAPTERS: SceneChapter[] = [
     renderBody: () => (
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         {[
-          { label: "Frontend & APIs", items: ["Next.js", "React", "Tailwind CSS", "FastAPI", "REST APIs"] },
-          { label: "Databases", items: ["PostgreSQL", "MongoDB", "MySQL", "Supabase", "Prisma"] },
-          { label: "Infra & Tools", items: ["Linux", "Shell", "Docker", "Git", "Vercel", "Cloud"] },
+          { label: "Web & APIs", items: ["React", "Next.js", "Tailwind CSS", "FastAPI", "REST APIs"] },
+          { label: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Supabase"] },
+          { label: "Tools & Infra", items: ["Git", "GitHub", "Linux", "Vercel", "Playwright", "SQLAlchemy"] },
         ].map((group) => (
           <div key={group.label}>
             <div style={{ fontSize: "11px", color: "#e0673c", fontWeight: 600, letterSpacing: "0.06em", marginBottom: "5px" }}>
@@ -150,159 +135,150 @@ const CHAPTERS: SceneChapter[] = [
   {
     name: "Languages",
     tag: "KEYBOARD",
-    x: 0.56,
-    y: 0.5,
-    zoom: 2.4,
-    heading: "Languages",
-    renderBody: ({ skills }) => {
-      const langs = skills["Languages"] || ["Python", "TypeScript", "JavaScript", "HTML", "CSS", "C++", "Java"];
-      return (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          {langs.map((lang) => (
-            <span
-              key={lang}
-              style={{
-                fontSize: "13px",
-                fontWeight: 600,
-                padding: "5px 12px",
-                borderRadius: "10px",
-                background: "rgba(224, 103, 60, 0.16)",
-                border: "1px solid rgba(224, 103, 60, 0.35)",
-                color: "#f3e7da",
-              }}
-            >
-              {lang}
-            </span>
-          ))}
-        </div>
-      );
-    },
+    x: 0.78,
+    y: 0.44,
+    zoom: 2.2,
+    heading: "Programming languages",
+    renderBody: () => (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+        {["C++", "Java", "Python", "JavaScript", "TypeScript", "SQL"].map((lang) => (
+          <span
+            key={lang}
+            style={{
+              fontSize: "13px",
+              padding: "5px 12px",
+              borderRadius: "999px",
+              background: "rgba(224, 103, 60, 0.14)",
+              border: "1px solid rgba(224, 103, 60, 0.35)",
+              color: "#f3e7da",
+            }}
+          >
+            {lang}
+          </span>
+        ))}
+      </div>
+    ),
   },
   {
     name: "ML & AI",
     tag: "ML BOOKS",
-    x: 0.51,
-    y: 0.24,
-    zoom: 2.3,
-    heading: "Machine learning and AI",
+    x: 0.25,
+    y: 0.72,
+    zoom: 2.2,
+    heading: "AI, LLMs & agents",
     renderBody: () => (
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        <p style={{ margin: 0, color: "rgba(243, 231, 218, 0.9)" }}>
-          I work with LLMs, prompt engineering, MCP and AI agents.
-        </p>
-        <div
-          style={{
-            padding: "10px 12px",
-            borderRadius: "12px",
-            background: "rgba(243, 231, 218, 0.04)",
-            border: "1px solid rgba(243, 231, 218, 0.1)",
-          }}
-        >
-          <div style={{ fontWeight: 600, fontSize: "0.9rem", color: "#fff7ed" }}>
-            Movie Sentiment Classifier
-          </div>
-          <div style={{ fontSize: "0.82rem", color: "rgba(243, 231, 218, 0.78)", marginTop: "3px" }}>
-            scikit-learn and TF-IDF on IMDb reviews, achieving ~87.5% accuracy.
-          </div>
-        </div>
-      </div>
+      <p style={{ margin: 0, color: "rgba(243, 231, 218, 0.9)" }}>
+        I focus on LLM API integration, prompt engineering, and multi-agent orchestration with{" "}
+        <strong style={{ color: "#fff7ed" }}>LangGraph</strong>,{" "}
+        <strong style={{ color: "#fff7ed" }}>Groq</strong>,{" "}
+        <strong style={{ color: "#fff7ed" }}>Gemini API</strong>, and{" "}
+        <strong style={{ color: "#fff7ed" }}>Ollama</strong> — from privacy-first browser
+        automation in WhistleCode to 10-node Telegram supervisors in MarketPilot AI.
+      </p>
     ),
   },
   {
     name: "DSA",
     tag: "NOTEBOOK",
-    x: 0.5,
-    y: 0.76,
-    zoom: 2.3,
+    x: 0.67,
+    y: 0.72,
+    zoom: 2.2,
     heading: "Problem solving",
     renderBody: ({ competitiveStats }) => (
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        <div style={{ fontSize: "1.35rem", fontWeight: 700, color: "#e0673c" }}>
-          {competitiveStats.totalSolved}+ Problems Solved
-        </div>
+        <p style={{ margin: 0, color: "rgba(243, 231, 218, 0.9)" }}>
+          {competitiveStats.totalSolved}+ algorithmic problems solved across LeetCode, CodeChef,
+          Codeforces, HackerRank, and GeeksforGeeks.
+        </p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
           {[
-            { label: "LeetCode", val: `${competitiveStats.leetcode.solved} solved` },
-            { label: "CodeChef", val: `${competitiveStats.codechef.solved} solved` },
-            { label: "GeeksforGeeks", val: `${competitiveStats.geeksforgeeks.solved} solved` },
-            { label: "HackerRank", val: `${competitiveStats.hackerrank.solved} solved` },
-          ].map((s) => (
+            { label: "LeetCode", value: `${competitiveStats.leetcode.solved} solved` },
+            { label: "CodeChef", value: `${competitiveStats.codechef.solved} solved` },
+            { label: "Codeforces", value: `${competitiveStats.codeforces.rank} (${competitiveStats.codeforces.rating})` },
+            { label: "GFG & HackerRank", value: `${competitiveStats.geeksforgeeks.solved + competitiveStats.hackerrank.solved} solved` },
+          ].map((stat) => (
             <div
-              key={s.label}
+              key={stat.label}
               style={{
                 padding: "8px 10px",
                 borderRadius: "10px",
                 background: "rgba(243, 231, 218, 0.05)",
-                border: "1px solid rgba(243, 231, 218, 0.1)",
+                border: "1px solid rgba(243, 231, 218, 0.12)",
               }}
             >
-              <div style={{ fontSize: "11px", color: "rgba(243, 231, 218, 0.65)" }}>{s.label}</div>
-              <div style={{ fontSize: "13px", fontWeight: 600, color: "#f3e7da" }}>{s.val}</div>
+              <div style={{ fontSize: "11px", color: "#e0673c", fontWeight: 600 }}>{stat.label}</div>
+              <div style={{ fontSize: "13px", color: "#f3e7da", fontWeight: 600 }}>{stat.value}</div>
             </div>
           ))}
         </div>
-        <p style={{ margin: 0, fontSize: "0.84rem", color: "rgba(243, 231, 218, 0.8)" }}>
-          Coursework in data structures, operating systems and web technologies.
-        </p>
       </div>
     ),
   },
   {
     name: "Experience",
     tag: "HEADPHONES",
-    x: 0.6,
-    y: 0.77,
-    zoom: 2.4,
-    heading: "Experience and interests",
-    renderBody: () => (
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        <div
-          style={{
-            padding: "10px 12px",
-            borderRadius: "12px",
-            background: "rgba(243, 231, 218, 0.05)",
-            border: "1px solid rgba(224, 103, 60, 0.3)",
-          }}
-        >
-          <div style={{ fontWeight: 600, color: "#fff7ed" }}>Full Stack Development Intern</div>
-          <div style={{ fontSize: "12px", color: "#e0673c", marginTop: "2px" }}>
-            Technical Hub · May – June 2026
-          </div>
-          <div style={{ fontSize: "0.82rem", color: "rgba(243, 231, 218, 0.82)", marginTop: "4px" }}>
-            Built apps with Next.js, TypeScript and PostgreSQL, and integrated Claude and Gemini.
+    x: 0.23,
+    y: 0.35,
+    zoom: 2.2,
+    heading: "Experience & leadership",
+    renderBody: ({ experiences }) => {
+      const exp = experiences[0];
+      return (
+        <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+          {exp && (
+            <div
+              style={{
+                padding: "10px 12px",
+                borderRadius: "12px",
+                background: "rgba(243, 231, 218, 0.05)",
+                border: "1px solid rgba(243, 231, 218, 0.12)",
+              }}
+            >
+              <div style={{ fontWeight: 600, color: "#fff7ed" }}>{exp.role}</div>
+              <div style={{ fontSize: "0.82rem", color: "#e0673c", marginTop: "2px" }}>
+                {exp.company} · {exp.period}
+              </div>
+              <div style={{ fontSize: "0.82rem", color: "rgba(243, 231, 218, 0.8)", marginTop: "4px" }}>
+                {exp.highlights[0]}
+              </div>
+            </div>
+          )}
+          <div style={{ fontSize: "0.84rem", color: "rgba(243, 231, 218, 0.85)" }}>
+            • Qualified for 2nd round of India–Japan Hackathon (Hyderabad)
+            <br />• Open-source contributor, GirlScript Summer of Code (GSSoC) 2026
+            <br />• Built TORUS AI across 160+ teams at Project Space 2026
           </div>
         </div>
-        <p style={{ margin: 0, fontSize: "0.85rem", color: "rgba(243, 231, 218, 0.85)" }}>
-          Interests: AI products and open source (GSSoC 2026).
-        </p>
-      </div>
-    ),
+      );
+    },
   },
   {
     name: "Certificates",
     tag: "CERTIFICATES",
-    x: 0.84,
-    y: 0.23,
+    x: 0.39,
+    y: 0.22,
     zoom: 2.2,
-    heading: "Education and achievements",
-    renderBody: ({ personalInfo }) => (
-      <ul
-        style={{
-          margin: 0,
-          paddingLeft: "18px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "6px",
-          fontSize: "0.86rem",
-          color: "rgba(243, 231, 218, 0.88)",
-        }}
-      >
+    heading: "Education & certs",
+    renderBody: ({ personalInfo, certs }) => (
+      <ul style={{ margin: 0, paddingLeft: "18px", color: "rgba(243, 231, 218, 0.9)", fontSize: "0.88rem" }}>
         <li>{personalInfo.degree}, {personalInfo.university.split(",")[0]}</li>
-        <li>RHCSA, Red Hat</li>
-        <li>Claude Code and AI workflow, Anthropic / Technical Hub</li>
-        <li>Cambridge English B2</li>
-        <li>Microsoft Power Platform Fundamentals</li>
-        <li>Microsoft Office Specialist, Excel 2019</li>
+        {certs.map((c) => (
+          <li key={c.id}>
+            {c.credentialUrl ? (
+              <a
+                href={c.credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#e0673c", textDecoration: "none" }}
+              >
+                {c.name} ↗
+              </a>
+            ) : (
+              c.name
+            )}{" "}
+            — {c.issuer}
+          </li>
+        ))}
       </ul>
     ),
   },
@@ -311,9 +287,9 @@ const CHAPTERS: SceneChapter[] = [
     tag: "SMARTPHONE",
     x: 0.56,
     y: 0.63,
-    zoom: 2.4,
+    zoom: 2.3,
     heading: "Say hello",
-    renderBody: ({ personalInfo }) => (
+    renderBody: ({ personalInfo }, onOpenResume) => (
       <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         <a
           href={`mailto:${personalInfo.email}`}
@@ -370,12 +346,30 @@ const CHAPTERS: SceneChapter[] = [
             GitHub ↗
           </a>
         </div>
+        {onOpenResume && (
+          <button
+            type="button"
+            onClick={onOpenResume}
+            style={{
+              padding: "9px 12px",
+              borderRadius: "10px",
+              background: "#e0673c",
+              border: "none",
+              color: "#fff7ed",
+              fontWeight: 600,
+              fontSize: "0.85rem",
+              cursor: "pointer",
+            }}
+          >
+            View &amp; Download Resume ↗
+          </button>
+        )}
       </div>
     ),
   },
 ];
 
-export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps) {
+export default function LittleWorld({ isOpen, onClose, onOpenResume, data }: LittleWorldProps) {
   const [cur, setCur] = useState(0);
   const [hoveredDot, setHoveredDot] = useState<number | null>(null);
   const [sceneStyle, setSceneStyle] = useState<{
@@ -400,10 +394,22 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
     const chapter = CHAPTERS[index] || CHAPTERS[0];
     const z = chapter.zoom;
 
-    const h = index ? H : H * (mobile ? 0.56 : 0.92);
-    const w = h * (16 / 9);
+    let w: number;
+    let h: number;
+    if (index === 0) {
+      if (mobile) {
+        w = W * 0.94;
+        h = w * (9 / 16);
+      } else {
+        w = Math.min(W * 0.62, H * 0.88 * (16 / 9));
+        h = w * (9 / 16);
+      }
+    } else {
+      h = H;
+      w = h * (16 / 9);
+    }
 
-    const fx = W * (mobile ? 0.5 : index ? 0.34 : 0.38);
+    const fx = W * (mobile ? 0.5 : index ? 0.34 : 0.34);
     const fy = H * (mobile ? (index ? 0.27 : 0.31) : 0.5);
 
     setSceneStyle({
@@ -417,7 +423,7 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
   const goToChapter = useCallback((index: number) => {
     const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, index));
     setCur(clamped);
-    sectionRefs.current[clamped]?.scrollIntoView({ behavior: "smooth" });
+    sectionRefs.current[clamped]?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
   useEffect(() => {
@@ -488,7 +494,6 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
         overflowY: "auto",
         scrollSnapType: "y mandatory",
         overscrollBehavior: "contain",
-        scrollBehavior: "smooth",
       }}
     >
       {/* Top Exit Pill */}
@@ -578,7 +583,7 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
             height: `${sceneStyle.height}px`,
             transformOrigin: "0 0",
             transform: sceneStyle.transform,
-            transition: "transform 1.05s cubic-bezier(.22, 1, .36, 1)",
+            transition: "transform 0.9s cubic-bezier(.22, 1, .36, 1)",
           }}
         >
           <img
@@ -589,10 +594,15 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
               height: "100%",
               display: "block",
               objectFit: "cover",
+              borderRadius: cur === 0 ? "18px" : "0px",
               WebkitMaskImage:
-                "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)",
+                cur === 0
+                  ? "none"
+                  : "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)",
               maskImage:
-                "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)",
+                cur === 0
+                  ? "none"
+                  : "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)",
             }}
           />
 
@@ -617,6 +627,7 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
                   onMouseEnter={() => setHoveredDot(idx)}
                   onMouseLeave={() => setHoveredDot(null)}
                   onClick={() => goToChapter(idx)}
+                  aria-label={`Inspect ${chapter.name}`}
                   style={{
                     position: "absolute",
                     transform: `translate(-50%, -50%) scale(${sceneStyle.invZoom})`,
@@ -624,7 +635,7 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
                     height: active ? "32px" : "26px",
                     borderRadius: "50%",
                     border: "2px solid #f3e7da",
-                    background: active ? "#e0673c" : "rgba(224, 103, 60, 0.58)",
+                    background: active ? "#e0673c" : "rgba(224, 103, 60, 0.62)",
                     cursor: "pointer",
                     padding: 0,
                     boxShadow: active
@@ -678,6 +689,7 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
               minHeight: "100%",
               height: "100vh",
               scrollSnapAlign: "start",
+              pointerEvents: "none",
               display: "flex",
               alignItems: isMobile ? "flex-end" : "center",
               justifyContent: isMobile ? "center" : "flex-end",
@@ -758,7 +770,7 @@ export default function LittleWorld({ isOpen, onClose, data }: LittleWorldProps)
                 </h2>
               )}
 
-              {chapter.renderBody(data)}
+              {chapter.renderBody(data, onOpenResume)}
 
               {/* Card Navigation Footer */}
               <div

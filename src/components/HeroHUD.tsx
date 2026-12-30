@@ -11,7 +11,7 @@ interface HeroHUDProps {
 export default function HeroHUD({
   isDark = true,
   name = "Srujith",
-  cgpa = "8.87",
+  cgpa = "8.36",
   problemsCount = "674",
 }: HeroHUDProps) {
   const [activeTab, setActiveTab] = useState<"ai" | "cp" | "code">("ai");

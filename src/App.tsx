@@ -1,42 +1,13 @@
-import { useState, useEffect, useRef } from "react";
-import ParticleCanvas from "./components/ParticleCanvas";
-import Card3D from "./components/Card3D";
-import WelcomeScreen from "./components/WelcomeScreen";
-import DateTimeWidget from "./components/DateTimeWidget";
-import ThemeToggle from "./components/ThemeToggle";
-import LiveProfiles from "./components/LiveProfiles";
-import AdminDashboard from "./components/AdminDashboard";
-import AdminAuthModal from "./components/AdminAuthModal";
-import HeroHUD from "./components/HeroHUD";
-import NeuralGlobe3D from "./components/NeuralGlobe3D";
-import HoloCard from "./components/HoloCard";
-import ExperienceSection from "./components/ExperienceSection";
-import ScrollProgress from "./components/ScrollProgress";
-import CursorGlow from "./components/CursorGlow";
-import BackToTop from "./components/BackToTop";
-import ContactSection from "./components/ContactSection";
-import PortfolioRobotAgent from "./components/PortfolioRobotAgent";
-import LittleWorld from "./components/LittleWorld";
+import React, { useState, useEffect } from "react";
 import { usePortfolioStore, ProjectItem, CertItem } from "./hooks/usePortfolioStore";
 import { useTheme } from "./hooks/useTheme";
-
-// ── Navigation Items ──────────────────────────────────────────────────────────
-const NAV = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Skills" },
-  { id: "certifications", label: "Certifications" },
-  { id: "competitive", label: "Live Stats" },
-  { id: "contact", label: "Contact" },
-];
-
-const ROLES = [
-  "Full-Stack Software Engineer",
-  "AI & ML Systems Integrator",
-  "Competitive Programmer (670+ Solved)",
-  "Next.js, TypeScript & PostgreSQL",
-];
+import AdminDashboard from "./components/AdminDashboard";
+import AdminAuthModal from "./components/AdminAuthModal";
+import LittleWorld from "./components/LittleWorld";
+import ResumeModal from "./components/ResumeModal";
+import MarketPilotDemo from "./components/MarketPilotDemo";
+import SkillIcon from "./components/SkillIcon";
+import AvatarGuideBot from "./components/AvatarGuideBot";
 
 function isLittleWorldRoute(): boolean {
   if (typeof window === "undefined") return false;
@@ -51,24 +22,31 @@ function isLittleWorldRoute(): boolean {
   );
 }
 
+function isResumeRoute(): boolean {
+  if (typeof window === "undefined") return false;
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  return path.includes("/resume") || path.includes("/cv") || hash.includes("resume");
+}
+
+function getDriveFileId(url?: string): string | null {
+  if (!url) return null;
+  const match = url.match(/\/file\/d\/([^/]+)/i) || url.match(/[?&]id=([^&]+)/i);
+  return match ? match[1] : null;
+}
+
+const SOFT_BACKDROPS = ["#fff7ed", "#f4f4f5", "#ffedd5", "#fafafa", "#fff7ed", "#f4f4f5"];
+
 export default function App() {
   const store = usePortfolioStore();
   const { isDark, toggleTheme } = useTheme();
-  const [activeSection, setActiveSection] = useState("about");
-  const [scrolled, setScrolled] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(() => !isLittleWorldRoute());
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [modalTab, setModalTab] = useState<"overview" | "architecture">("overview");
   const [selectedCert, setSelectedCert] = useState<CertItem | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [projectFilter, setProjectFilter] = useState("All");
-  const [skillSearch, setSkillSearch] = useState("");
+  const [showAllProjects, setShowAllProjects] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [showLittleWorld, setShowLittleWorld] = useState(() => isLittleWorldRoute());
-
-  // Typewriter rotating roles
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [typedText, setTypedText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [showResume, setShowResume] = useState(() => isResumeRoute());
 
   // Stealth URL-only Admin routing (/admin or #admin)
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
@@ -90,11 +68,8 @@ export default function App() {
       const hash = window.location.hash.toLowerCase();
       const search = window.location.search.toLowerCase();
       setIsAdmin(path.includes("/admin") || hash.includes("admin") || search.includes("admin=true"));
-      const littleWorldActive = isLittleWorldRoute();
-      setShowLittleWorld(littleWorldActive);
-      if (littleWorldActive) {
-        setShowWelcome(false);
-      }
+      setShowLittleWorld(isLittleWorldRoute());
+      setShowResume(isResumeRoute());
     };
 
     window.addEventListener("popstate", handleUrlChange);
@@ -104,68 +79,6 @@ export default function App() {
       window.removeEventListener("hashchange", handleUrlChange);
     };
   }, []);
-
-  // Typewriter effect loop
-  useEffect(() => {
-    const currentFull = ROLES[roleIndex];
-    let timeout: NodeJS.Timeout;
-
-    if (!isDeleting) {
-      if (typedText.length < currentFull.length) {
-        timeout = setTimeout(() => {
-          setTypedText(currentFull.slice(0, typedText.length + 1));
-        }, 55);
-      } else {
-        timeout = setTimeout(() => {
-          setIsDeleting(true);
-        }, 2200);
-      }
-    } else {
-      if (typedText.length > 0) {
-        timeout = setTimeout(() => {
-          setTypedText(currentFull.slice(0, typedText.length - 1));
-        }, 28);
-      } else {
-        setIsDeleting(false);
-        setRoleIndex((prev) => (prev + 1) % ROLES.length);
-      }
-    }
-
-    return () => clearTimeout(timeout);
-  }, [typedText, isDeleting, roleIndex]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { rootMargin: "-30% 0px -60% 0px" }
-    );
-
-    NAV.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMobileMenuOpen(false);
-  };
 
   const handleExitAdmin = () => {
     setIsAdmin(false);
@@ -192,6 +105,37 @@ export default function App() {
     }
   };
 
+  const handleOpenResume = () => {
+    const resumeUrl = store.personalInfo.resumeUrl?.trim();
+    if (resumeUrl && resumeUrl.startsWith("http")) {
+      window.open(resumeUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setShowResume(true);
+    if (!isResumeRoute()) {
+      window.history.pushState(null, "", "/resume");
+    }
+  };
+
+  const handleCloseResume = () => {
+    setShowResume(false);
+    if (window.location.hash.toLowerCase().includes("resume")) {
+      window.location.hash = "";
+    } else if (isResumeRoute()) {
+      window.history.pushState(null, "", "/");
+    }
+  };
+
+  const copyEmail = () => {
+    navigator.clipboard.writeText(store.personalInfo.email);
+    setEmailCopied(true);
+    setTimeout(() => setEmailCopied(false), 2000);
+  };
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
   if (isAdmin) {
     if (!isAdminAuthenticated) {
       return (
@@ -204,400 +148,1162 @@ export default function App() {
     return <AdminDashboard onExit={handleExitAdmin} />;
   }
 
-  const { personalInfo, projects, certs, skills } = store;
+  const { personalInfo, projects, experiences, certs, skills, competitiveStats } = store;
+  const displayedProjects = showAllProjects ? projects : projects.slice(0, 3);
+  const allSkillTags = Object.values(skills).flat().slice(0, 10);
 
-  // Sync theme attribute on <html> for global CSS variables
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-  }, [isDark]);
-
-  // Theme tokens sourced from CSS custom properties (src/index.css)
-  const bgMain = "var(--bg-main)";
-  const textMain = "var(--text-main)";
-  const textMuted = "var(--text-muted)";
-  const cardBg = "var(--bg-card)";
-  const cardBorder = "var(--border-card)";
-  const navBg = scrolled ? "var(--nav-bg)" : "transparent";
+  // Minimalist Orange / Black / White theme tokens
+  const pageBg = isDark ? "bg-[#050506] text-zinc-100" : "bg-[#f4f4f5] text-zinc-900";
+  const cardBg = isDark
+    ? "bg-[#111113] border-zinc-800"
+    : "bg-white border-zinc-300/80";
+  const subtleCardBg = isDark
+    ? "bg-[#161618] border-zinc-800"
+    : "bg-[#fafafa] border-zinc-300/80";
+  const mutedText = isDark ? "text-zinc-400" : "text-zinc-600";
+  const pillBtn = isDark
+    ? "border-zinc-800 bg-[#141416] text-zinc-200 hover:bg-zinc-800 hover:border-zinc-700"
+    : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100";
 
   return (
-    <div
-      data-theme={isDark ? "dark" : "light"}
-      style={{
-        position: "relative",
-        minHeight: "100vh",
-        background: bgMain,
-        color: textMain,
-        overflowX: "hidden",
-        fontFamily: "var(--font-sans)",
-        transition: "background 0.35s ease, color 0.35s ease",
-      }}
-    >
-      {/* 3D Particle Canvas */}
-      <ParticleCanvas isDark={isDark} />
-
-      {/* Atmospheric Ambient Glows */}
-      <div
-        aria-hidden
-        style={{
-          position: "fixed",
-          top: "-10%",
-          left: "15%",
-          width: 600,
-          height: 600,
-          borderRadius: "50%",
-          background: isDark
-            ? "radial-gradient(circle, rgba(16, 185, 129, 0.18) 0%, transparent 70%)"
-            : "radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%)",
-          filter: "blur(80px)",
-          pointerEvents: "none",
-          zIndex: 1,
-          animation: "pulseGlow 12s ease-in-out infinite",
-        }}
-      />
-      <div
-        aria-hidden
-        style={{
-          position: "fixed",
-          top: "45%",
-          right: "-5%",
-          width: 550,
-          height: 550,
-          borderRadius: "50%",
-          background: isDark
-            ? "radial-gradient(circle, rgba(52, 211, 153, 0.14) 0%, transparent 70%)"
-            : "radial-gradient(circle, rgba(52, 211, 153, 0.08) 0%, transparent 70%)",
-          filter: "blur(90px)",
-          pointerEvents: "none",
-          zIndex: 1,
-          animation: "pulseGlow 14s ease-in-out infinite 3s",
-        }}
-      />
-
-      {/* ── Top Glowing Scroll Progress Bar ── */}
-      <ScrollProgress isDark={isDark} />
-
-      {/* ── Interactive Cursor Spotlight Glow ── */}
-      <CursorGlow isDark={isDark} />
-
-      {/* ── Back to Top Floating Button with Progress Ring ── */}
-      <BackToTop isDark={isDark} />
-
-      {/* ── Welcome Screen ── */}
-      {showWelcome && (
-        <WelcomeScreen
-          name={personalInfo.name}
-          title={personalInfo.title}
-          cgpa={personalInfo.cgpa}
-          problemsCount={personalInfo.problemsCount}
-          university={personalInfo.university}
-          isDark={isDark}
-          onEnter={() => setShowWelcome(false)}
-        />
-      )}
-
-      {/* ── Live Date & Time Bottom Button ── */}
-      <DateTimeWidget email={personalInfo.email} isDark={isDark} />
-
-      {/* ── Portfolio-Only Robot Agent ── */}
-      {!showWelcome && !showLittleWorld && (
-        <PortfolioRobotAgent
-          isDark={isDark}
-          data={{
-            personalInfo: store.personalInfo,
-            projects: store.projects,
-            experiences: store.experiences,
-            certs: store.certs,
-            skills: store.skills,
-            competitiveStats: store.competitiveStats,
-          }}
-        />
-      )}
-
-      {/* ── Little World Overhead Room Experience ── */}
-      <LittleWorld
-        isOpen={showLittleWorld}
-        onClose={handleCloseLittleWorld}
-        data={{
-          personalInfo: store.personalInfo,
-          projects: store.projects,
-          experiences: store.experiences,
-          certs: store.certs,
-          skills: store.skills,
-          competitiveStats: store.competitiveStats,
-        }}
-      />
-
-      {/* ── Certificate Preview Modal ── */}
-      {selectedCert && (
-        <div
-          onClick={() => setSelectedCert(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 100,
-            background: isDark ? "rgba(5, 5, 10, 0.88)" : "rgba(15, 23, 42, 0.6)",
-            backdropFilter: "blur(18px)",
-            WebkitBackdropFilter: "blur(18px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1.5rem",
-            animation: "widgetPop 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: isDark ? "rgba(15, 14, 28, 0.95)" : "#ffffff",
-              border: `2px solid ${selectedCert.color}`,
-              borderRadius: "28px",
-              maxWidth: "560px",
-              width: "100%",
-              padding: "2.25rem",
-              boxShadow: `0 25px 80px rgba(0,0,0,0.8), 0 0 50px ${selectedCert.color}33`,
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.5rem",
-              position: "relative",
-            }}
+    <div className={`relative min-h-screen transition-colors duration-200 ${pageBg}`}>
+      {/* ── Top Minimalist Pill Navigation ── */}
+      <header
+        className={`sticky top-0 z-40 backdrop-blur-md border-b ${
+          isDark
+            ? "bg-[#050506]/90 border-zinc-800/80"
+            : "bg-[#f4f4f5]/90 border-zinc-200/70"
+        }`}
+      >
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className={`rounded-lg border px-3.5 py-2 text-xs font-medium tracking-wider uppercase cursor-pointer transition ${pillBtn}`}
           >
+            {personalInfo.name.split(" ").slice(0, 2).join(" ")} / AI &amp; FULL-STACK
+          </button>
+
+          <nav className="flex flex-wrap items-center gap-2">
+            {[
+              { label: "PORTFOLIO", id: "work" },
+              { label: "CERTIFICATES", id: "certificates" },
+              { label: "ABOUT", id: "about" },
+              { label: "CONTACT", id: "contact" },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollTo(item.id)}
+                className={`rounded-lg border px-3.5 py-2 text-xs font-medium tracking-wider uppercase cursor-pointer transition ${pillBtn}`}
+              >
+                {item.label}
+              </button>
+            ))}
+
             <button
-              onClick={() => setSelectedCert(null)}
-              style={{
-                position: "absolute",
-                top: "1.25rem",
-                right: "1.25rem",
-                width: "36px",
-                height: "36px",
-                borderRadius: "50%",
-                background: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)",
-                color: isDark ? "#ffffff" : "#0f172a",
-                border: "1px solid rgba(255, 255, 255, 0.15)",
-                cursor: "pointer",
-                fontSize: "1rem",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
+              type="button"
+              onClick={handleOpenLittleWorld}
+              className="rounded-lg border border-orange-400/60 bg-orange-500 px-3.5 py-2 text-xs font-semibold tracking-wider uppercase text-white hover:bg-orange-600 transition cursor-pointer"
             >
-              ✕
+              LITTLE WORLD
             </button>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+            <button
+              type="button"
+              onClick={handleOpenResume}
+              className={`rounded-lg border px-3.5 py-2 text-xs font-semibold tracking-wider uppercase cursor-pointer transition ${
+                isDark
+                  ? "border-zinc-100 bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
+                  : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800"
+              }`}
+            >
+              CV
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              title={isDark ? "Switch to minimalist light mode" : "Switch to minimalist dark mode"}
+              className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition ${pillBtn}`}
+            >
+              {isDark ? "Light" : "Dark"}
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      {/* ── Main Bento Container ── */}
+      <main className="relative z-10 mx-auto max-w-[1240px] px-4 py-5 sm:px-6 space-y-6">
+        {/* 1. HERO BENTO GRID */}
+        <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Left Column (4 cols): Hero Identity + Expertises */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className={`rounded-2xl border overflow-hidden flex flex-col justify-between ${cardBg}`}>
+              {/* Subtle Gradient Header + Avatar */}
               <div
+                className="relative h-44 w-full p-4 sm:p-5 flex flex-col justify-between"
                 style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: "20px",
-                  background: `${selectedCert.color}22`,
-                  border: `2px solid ${selectedCert.color}66`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "2rem",
+                  background: isDark
+                    ? "radial-gradient(circle at 20% 20%, rgba(249,115,22,0.34), transparent 55%), radial-gradient(circle at 80% 30%, rgba(234,88,12,0.2), transparent 60%), #141416"
+                    : "radial-gradient(circle at 18% 20%, #fed7aa 0%, transparent 55%), radial-gradient(circle at 82% 28%, #ffedd5 0%, transparent 60%), #fafafa",
                 }}
               >
-                {selectedCert.icon}
+                <div className="inline-flex w-fit items-center gap-2 rounded-full bg-white/95 dark:bg-zinc-900/95 px-3 py-1 text-[11px] font-medium text-zinc-900 dark:text-zinc-100 border border-black/10 dark:border-white/10 shadow-xs">
+                  <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" />
+                  <span>Open to AI &amp; Full-Stack Roles</span>
+                </div>
+                <img
+                  src="/profile-hero.jpg"
+                  alt={personalInfo.name}
+                  className="h-24 w-24 sm:h-28 sm:w-28 rounded-full object-cover border-3 border-white shadow-md"
+                />
               </div>
-              <div>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.7rem", color: selectedCert.color, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700 }}>
-                  {selectedCert.issuer} · {selectedCert.year}
-                </span>
-                <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.4rem", fontWeight: 800, color: textMain, margin: "4px 0 0 0" }}>
-                  {selectedCert.name}
-                </h3>
+              <div className="p-5">
+                <h1 className="text-2xl sm:text-[28px] font-medium leading-[1.15] tracking-tight">
+                  {personalInfo.name}
+                </h1>
+                <p className={`mt-1.5 text-sm ${mutedText}`}>{personalInfo.title}</p>
+                <div className="mt-3.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition ${pillBtn}`}
+                  >
+                    {emailCopied ? "✓ Copied" : "Copy Email"}
+                  </button>
+                  <a
+                    href={personalInfo.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${pillBtn}`}
+                  >
+                    GitHub @Bvs2006 ↗
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div style={{ background: isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(99, 102, 241, 0.04)", borderRadius: "16px", padding: "1.25rem", border: `1px solid ${cardBorder}` }}>
-              <p style={{ margin: "0 0 0.5rem 0", fontSize: "0.8rem", fontFamily: "'JetBrains Mono', monospace", color: textMuted }}>
-                Credential Verification & Drive Access:
-              </p>
-              <p style={{ margin: 0, fontSize: "0.85rem", color: textMain, lineHeight: 1.5 }}>
-                {selectedCert.credentialUrl
-                  ? "This credential has an official Google Drive document link attached. Click below to view or verify."
-                  : "Credential verification registered. Attach a Google Drive link in /admin to display direct view."}
-              </p>
-            </div>
-
-            <div style={{ display: "flex", gap: "1rem" }}>
-              {selectedCert.credentialUrl ? (
-                <a
-                  href={selectedCert.credentialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    flex: 1,
-                    fontFamily: "'Outfit', sans-serif",
-                    fontSize: "0.95rem",
-                    fontWeight: 700,
-                    textAlign: "center",
-                    background: `linear-gradient(135deg, ${selectedCert.color} 0%, #06b6d4 100%)`,
-                    color: "#ffffff",
-                    padding: "0.95rem 1.5rem",
-                    borderRadius: "14px",
-                    textDecoration: "none",
-                    boxShadow: `0 8px 25px ${selectedCert.color}44`,
-                  }}
-                >
-                  Open Certificate Document (Drive) ↗
-                </a>
-              ) : (
-                <button
-                  onClick={() => alert("Add your certificate drive link in /admin to view it instantly!")}
-                  style={{
-                    flex: 1,
-                    fontFamily: "'Outfit', sans-serif",
-                    fontSize: "0.95rem",
-                    fontWeight: 700,
-                    background: "rgba(99, 102, 241, 0.1)",
-                    color: "#6366f1",
-                    border: "none",
-                    padding: "0.95rem",
-                    borderRadius: "14px",
-                    cursor: "pointer",
-                  }}
-                >
-                  Add Drive Link in /admin
-                </button>
-              )}
+            {/* Expertises Card */}
+            <div className={`rounded-2xl border p-5 ${subtleCardBg}`}>
+              <div className={`text-xs font-medium uppercase tracking-wider mb-3 ${mutedText}`}>
+                Expertises
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {allSkillTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+                      isDark
+                        ? "border-zinc-700 bg-zinc-900 text-zinc-200"
+                        : "border-zinc-300 bg-white text-zinc-800"
+                    }`}
+                  >
+                    <SkillIcon name={tag} />
+                    <span>{tag}</span>
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* ── Project Detail Modal ── */}
-      {selectedProject && (
-        <div
-          onClick={() => setSelectedProject(null)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 100,
-            background: isDark ? "rgba(5, 5, 10, 0.88)" : "rgba(15, 23, 42, 0.6)",
-            backdropFilter: "blur(18px)",
-            WebkitBackdropFilter: "blur(18px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1.5rem",
-            animation: "widgetPop 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: isDark ? "rgba(15, 14, 28, 0.95)" : "#ffffff",
-              border: `2px solid ${selectedProject.accent}`,
-              borderRadius: "28px",
-              maxWidth: "680px",
-              width: "100%",
-              overflow: "hidden",
-              boxShadow: `0 25px 80px rgba(0,0,0,0.8), 0 0 50px ${selectedProject.accent}33`,
-              maxHeight: "90vh",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <div style={{ position: "relative", height: "260px", background: "#111022", flexShrink: 0 }}>
-              <img
-                src={selectedProject.img}
-                alt={selectedProject.name}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-              />
-              <button
-                onClick={() => setSelectedProject(null)}
-                style={{
-                  position: "absolute",
-                  top: "1rem",
-                  right: "1rem",
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "50%",
-                  background: "rgba(5, 5, 10, 0.8)",
-                  color: "#ffffff",
-                  border: "1px solid rgba(255, 255, 255, 0.2)",
-                  cursor: "pointer",
-                  fontSize: "1rem",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                ✕
-              </button>
-              <span
-                style={{
-                  position: "absolute",
-                  bottom: "1rem",
-                  left: "1rem",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: "0.65rem",
-                  color: selectedProject.accent,
-                  background: isDark ? "rgba(15, 14, 28, 0.9)" : "rgba(255, 255, 255, 0.9)",
-                  border: `1px solid ${selectedProject.accent}66`,
-                  padding: "0.3rem 0.85rem",
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                  borderRadius: "8px",
-                }}
-              >
-                {selectedProject.tag}
-              </span>
-            </div>
+          {/* Middle Column (4 cols): About + Competitive & Academic Snapshot */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className={`rounded-2xl border p-5 flex flex-col justify-between flex-1 ${subtleCardBg}`}>
+              <div className="space-y-3">
+                <div className={`flex items-center justify-between pb-2.5 border-b ${isDark ? "border-zinc-800" : "border-zinc-200"}`}>
+                  <span className={`text-xs font-medium uppercase tracking-wider ${mutedText}`}>
+                    About
+                  </span>
+                  <span className="rounded-full border border-orange-500/30 bg-orange-500/10 px-2.5 py-0.5 text-[10px] font-mono font-semibold text-orange-600 dark:text-orange-400">
+                    B.Tech AI &amp; ML · &apos;28
+                  </span>
+                </div>
 
-            <div style={{ padding: "2rem", overflowY: "auto", display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-              <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.9rem", fontWeight: 800, color: textMain, margin: 0 }}>
-                {selectedProject.name}
-              </h3>
+                <div>
+                  <h2 className="text-lg font-semibold leading-snug tracking-tight">
+                    Engineering AI agents &amp; full-stack software that ship.
+                  </h2>
+                  <p className={`mt-1.5 text-xs sm:text-[13px] leading-relaxed ${isDark ? "text-zinc-300" : "text-zinc-700"}`}>
+                    {personalInfo.bio1}
+                  </p>
+                </div>
 
-              <p style={{ color: textMuted, fontSize: "0.95rem", lineHeight: 1.7, margin: 0 }}>
-                {selectedProject.details || selectedProject.desc}
-              </p>
-
-              <div>
-                <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: "#818cf8", letterSpacing: "0.14em", textTransform: "uppercase", marginBottom: "0.6rem", fontWeight: 700 }}>
-                  Architecture & Technologies
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.45rem" }}>
-                  {(selectedProject.stack || []).map((s) => (
-                    <span
-                      key={s}
-                      style={{
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: "0.7rem",
-                        color: textMain,
-                        background: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(99, 102, 241, 0.06)",
-                        border: `1px solid ${cardBorder}`,
-                        borderRadius: "8px",
-                        padding: "0.35rem 0.75rem",
-                      }}
-                    >
-                      {s}
+                <div className="space-y-2 pt-1 text-xs">
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-orange-500 shrink-0" />
+                    <span className={isDark ? "text-zinc-300" : "text-zinc-700"}>
+                      <strong>AI &amp; Agents:</strong> TORUS AI, WhistleCode &amp; MarketPilot AI
                     </span>
-                  ))}
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-orange-500 shrink-0" />
+                    <span className={isDark ? "text-zinc-300" : "text-zinc-700"}>
+                      <strong>Full-Stack Intern:</strong> Next.js, TypeScript &amp; PostgreSQL
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-orange-500 shrink-0" />
+                    <span className={isDark ? "text-zinc-300" : "text-zinc-700"}>
+                      <strong>Verified:</strong> Red Hat RHCSA · GSSoC 2026 Contributor
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div style={{ display: "flex", gap: "0.85rem", marginTop: "1rem", flexWrap: "wrap" }}>
+              <div className="mt-5 grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollTo("work")}
+                  className={`col-span-2 flex items-center justify-between rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium transition cursor-pointer ${
+                    isDark
+                      ? "bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
+                      : "bg-zinc-900 text-white hover:bg-zinc-800"
+                  }`}
+                >
+                  <span>View My Work</span>
+                  <span>↗</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollTo("about")}
+                  className={`flex items-center justify-center rounded-xl border px-3 py-2.5 text-xs font-medium transition cursor-pointer ${pillBtn}`}
+                >
+                  More ↓
+                </button>
+              </div>
+            </div>
+
+            {/* Clean Visual Metrics Card */}
+            <div
+              className={`rounded-2xl border p-5 flex flex-col justify-between ${
+                isDark
+                  ? "border-zinc-800 bg-gradient-to-br from-orange-950/30 via-zinc-900 to-zinc-900"
+                  : "border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-zinc-50"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-medium uppercase tracking-wider ${mutedText}`}>
+                  Engineering Snapshot
+                </span>
+                <span className="text-xs font-semibold text-orange-600 dark:text-orange-400">
+                  CGPA {personalInfo.cgpa}
+                </span>
+              </div>
+              <div className="my-3.5 grid grid-cols-2 gap-3">
+                <div className={`rounded-xl border p-3 ${cardBg}`}>
+                  <div className="text-2xl font-semibold tracking-tight">
+                    {competitiveStats.totalSolved}+
+                  </div>
+                  <div className={`text-xs mt-0.5 ${mutedText}`}>DSA Problems Solved</div>
+                </div>
+                <div className={`rounded-xl border p-3 ${cardBg}`}>
+                  <div className="text-2xl font-semibold tracking-tight">160+</div>
+                  <div className={`text-xs mt-0.5 ${mutedText}`}>Teams @ Project Space</div>
+                </div>
+              </div>
+              <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${mutedText}`}>
+                <a
+                  href={personalInfo.leetcode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline font-medium"
+                >
+                  LeetCode ({competitiveStats.leetcode.solved}) ↗
+                </a>
+                <span>·</span>
+                <a
+                  href={personalInfo.codechef}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline font-medium"
+                >
+                  CodeChef ({competitiveStats.codechef.solved}) ↗
+                </a>
+                <span>·</span>
+                <a
+                  href={personalInfo.codeforces}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline font-medium"
+                >
+                  Codeforces ({competitiveStats.codeforces.rank}) ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column (4 cols): Little World + CV + Experience + Socials */}
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <div className="grid grid-cols-2 gap-4">
+              {/* Orange Accent Card -> Little World */}
+              <button
+                type="button"
+                onClick={handleOpenLittleWorld}
+                className="group rounded-2xl bg-[#f95738] p-4 sm:p-5 text-left text-white flex flex-col justify-between min-h-[150px] hover:bg-[#ea4c2d] transition cursor-pointer"
+              >
+                <div className="flex items-center justify-between w-full">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider opacity-90">
+                    Interactive
+                  </span>
+                  <span className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                    ↗
+                  </span>
+                </div>
+                <div>
+                  <div className="text-lg font-semibold leading-snug">Little World</div>
+                  <div className="text-xs opacity-90 mt-1">Explore my room scene</div>
+                </div>
+              </button>
+
+              {/* CV Card -> Resume Modal */}
+              <div className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between min-h-[150px] ${subtleCardBg}`}>
+                <div className="text-4xl sm:text-5xl font-normal tracking-tight leading-none">CV</div>
+                <button
+                  type="button"
+                  onClick={handleOpenResume}
+                  className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2 text-xs font-medium transition cursor-pointer ${pillBtn}`}
+                >
+                  <span>Download</span>
+                  <span>↓</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Experience / Highlight Card */}
+            <div className={`rounded-2xl border p-5 flex-1 flex flex-col justify-between ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <span className={`text-xs font-medium uppercase tracking-wider ${mutedText}`}>
+                  Latest Experience
+                </span>
+                <span className="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-[11px] font-medium text-orange-600 dark:text-orange-400">
+                  2026
+                </span>
+              </div>
+              {experiences[0] && (
+                <div className="mt-2.5">
+                  <div className="text-base font-semibold">{experiences[0].role}</div>
+                  <div className={`text-xs mt-0.5 ${mutedText}`}>
+                    {experiences[0].company} · {experiences[0].period}
+                  </div>
+                  <p className={`text-xs mt-2.5 leading-relaxed ${mutedText}`}>
+                    {experiences[0].highlights[0]}
+                  </p>
+                  {experiences[0].certificateUrl && (
+                    <a
+                      href={experiences[0].certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline"
+                    >
+                      Internship Certificate ↗
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Social Links Bar (Real Icons Only) */}
+            <div className={`rounded-2xl border px-4 py-3 flex items-center justify-around ${subtleCardBg}`}>
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="GitHub"
+                aria-label="GitHub"
+                className="rounded-lg p-2 hover:opacity-75 transition"
+              >
+                <img
+                  src={isDark ? "https://cdn.simpleicons.org/github/ffffff" : "https://cdn.simpleicons.org/github"}
+                  alt="GitHub"
+                  className="h-5 w-5 object-contain"
+                />
+              </a>
+
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="LinkedIn"
+                aria-label="LinkedIn"
+                className="rounded-lg p-2 hover:opacity-75 transition"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="#0A66C2">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                </svg>
+              </a>
+
+              <a
+                href={personalInfo.leetcode}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="LeetCode"
+                aria-label="LeetCode"
+                className="rounded-lg p-2 hover:opacity-75 transition"
+              >
+                <img
+                  src="https://cdn.simpleicons.org/leetcode"
+                  alt="LeetCode"
+                  className="h-5 w-5 object-contain"
+                />
+              </a>
+
+              <a
+                href={personalInfo.codechef}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="CodeChef"
+                aria-label="CodeChef"
+                className="rounded-lg p-2 hover:opacity-75 transition"
+              >
+                <img
+                  src={isDark ? "https://cdn.simpleicons.org/codechef/ffffff" : "https://cdn.simpleicons.org/codechef"}
+                  alt="CodeChef"
+                  className="h-5 w-5 object-contain"
+                />
+              </a>
+
+              <button
+                type="button"
+                onClick={copyEmail}
+                title={emailCopied ? "Email Copied!" : "Copy Email"}
+                aria-label="Copy Email"
+                className="rounded-lg p-2 hover:opacity-75 transition cursor-pointer"
+              >
+                <img
+                  src="https://cdn.simpleicons.org/gmail"
+                  alt="Email"
+                  className="h-5 w-5 object-contain"
+                />
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* 2. SELECTED WORK FULL-BLEED ORANGE SECTION */}
+      <section
+        id="work"
+        className={`relative z-10 mt-6 w-full py-12 px-4 sm:px-6 ${
+          isDark ? "bg-[#e8502c]" : "bg-[#f95738]"
+        }`}
+      >
+        <div className="mx-auto max-w-[1240px] space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="inline-block rounded-lg border border-white/35 bg-black/15 px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-white">
+              Selected Work
+            </span>
+            {projects.length > 3 && (
+              <button
+                type="button"
+                onClick={() => setShowAllProjects((v) => !v)}
+                className="rounded-lg border border-white/40 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-zinc-100 cursor-pointer transition"
+              >
+                {showAllProjects ? "Show Top 3" : `View All (${projects.length})`}
+              </button>
+            )}
+          </div>
+
+          <div className="space-y-5">
+            {displayedProjects.map((project, idx) => {
+              const backdrop = SOFT_BACKDROPS[idx % SOFT_BACKDROPS.length];
+              return (
+                <article
+                  key={project.id}
+                  className="grid grid-cols-1 gap-4 lg:grid-cols-12 items-stretch"
+                >
+                  {/* Left Metadata Column */}
+                  <div className="lg:col-span-4 flex flex-col justify-between gap-3">
+                    <div className={`rounded-2xl border p-6 flex-1 flex flex-col justify-between ${subtleCardBg}`}>
+                      <div>
+                        <div className="flex items-center gap-3 mb-4">
+                          <div
+                            className="h-9 w-9 rounded-lg flex items-center justify-center text-white text-sm font-bold bg-orange-500"
+                          >
+                            {project.name.slice(0, 2).toUpperCase()}
+                          </div>
+                          <div>
+                            <h2 className="text-lg font-medium leading-tight">{project.name}</h2>
+                            <div className={`text-xs ${mutedText}`}>{project.tag}</div>
+                          </div>
+                        </div>
+                        <p className={`text-sm leading-relaxed ${isDark ? "text-zinc-300" : "text-zinc-700"}`}>
+                          {project.desc}
+                        </p>
+                      </div>
+
+                      <div className={`mt-6 grid grid-cols-2 border-t pt-4 gap-3 text-xs ${isDark ? "border-zinc-800" : "border-zinc-200"}`}>
+                        <div>
+                          <div className={mutedText}>Stack</div>
+                          <div className="font-medium mt-0.5 truncate">
+                            {project.stack.slice(0, 3).join(", ")}
+                          </div>
+                        </div>
+                        <div>
+                          <div className={mutedText}>Repository</div>
+                          <div className="font-medium mt-0.5 truncate">
+                            {project.githubUrl ? "github.com/Bvs2006" : "Private"}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModalTab("overview");
+                          setSelectedProject(project);
+                        }}
+                        className={`flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-medium transition cursor-pointer ${pillBtn}`}
+                      >
+                        <span>Case Study</span>
+                        <span>↗</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setModalTab("architecture");
+                          setSelectedProject(project);
+                        }}
+                        className={`flex items-center justify-between rounded-xl border px-3.5 py-3 text-xs font-medium transition cursor-pointer ${
+                          isDark
+                            ? "border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800"
+                            : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800"
+                        }`}
+                      >
+                        <span>Architecture</span>
+                        <span>⤢</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Right Visual Preview Column (Full-Bleed Single Showcase) */}
+                  <div
+                    className="lg:col-span-8 rounded-2xl border border-zinc-300/60 dark:border-zinc-800 flex items-stretch justify-center overflow-hidden min-h-[320px]"
+                    style={{
+                      backgroundColor: isDark ? "#18181b" : backdrop,
+                    }}
+                  >
+                    {project.id === "proj-3" || project.name.toLowerCase().includes("marketpilot") ? (
+                      <div className="w-full h-full p-4 sm:p-6 flex items-center">
+                        <div className="w-full shadow-xl rounded-xl overflow-hidden">
+                          <MarketPilotDemo isDark={isDark} />
+                        </div>
+                      </div>
+                    ) : (
+                      <img
+                        src={project.img}
+                        alt={project.alt}
+                        className="w-full h-full min-h-[320px] object-cover object-top"
+                      />
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 2.5 VISIBLE CERTIFICATES BENTO GRID */}
+      <section id="certificates" className="relative z-10 mx-auto max-w-[1240px] px-4 sm:px-6 pt-10 space-y-5">
+          <div className="flex items-center justify-between">
+            <span className={`inline-block rounded-lg border px-3 py-1.5 text-xs font-medium uppercase tracking-wider ${pillBtn}`}>
+              Certificates &amp; Credentials
+            </span>
+            <button
+              type="button"
+              onClick={handleOpenResume}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer transition ${pillBtn}`}
+            >
+              Open in Resume ↗
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              ...(experiences[0]?.certificateUrl
+                ? [
+                    {
+                      id: "exp-cert-1",
+                      name: `${experiences[0].role} — Internship Certificate`,
+                      issuer: experiences[0].company,
+                      year: "2026",
+                      icon: "💼",
+                      color: "#10b981",
+                      bg: "rgba(16, 185, 129, 0.12)",
+                      credentialUrl: experiences[0].certificateUrl,
+                      imageUrl: "/certificates/internship.png",
+                    } as CertItem,
+                  ]
+                : []),
+              ...certs,
+            ].map((cert) => {
+              const thumbUrl = cert.imageUrl || null;
+              const hasLink = Boolean(cert.credentialUrl && cert.credentialUrl.trim().length > 0);
+              return (
+                <div
+                  key={cert.id}
+                  onClick={() => setSelectedCert(cert)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedCert(cert);
+                    }
+                  }}
+                  className={`group rounded-2xl border overflow-hidden flex flex-col justify-between cursor-pointer transition hover:-translate-y-0.5 ${cardBg}`}
+                >
+                  {/* Certificate Image Preview */}
+                  <div
+                    className={`relative aspect-[16/10] w-full overflow-hidden border-b ${
+                      isDark ? "border-zinc-800 bg-zinc-900" : "border-zinc-200 bg-zinc-100"
+                    }`}
+                  >
+                    {thumbUrl ? (
+                      <img
+                        src={thumbUrl}
+                        alt={`${cert.name} certificate preview`}
+                        loading="lazy"
+                        className="h-full w-full object-contain bg-white p-1.5 transition duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
+                        <div
+                          className="h-12 w-12 rounded-2xl flex items-center justify-center text-2xl"
+                          style={{ backgroundColor: cert.bg, color: cert.color }}
+                        >
+                          {cert.icon}
+                        </div>
+                        <span className={`text-[11px] font-medium ${mutedText}`}>
+                          {cert.issuer} Credential
+                        </span>
+                      </div>
+                    )}
+                    <span className="absolute top-2.5 right-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-mono font-medium text-white backdrop-blur-sm">
+                      {cert.year}
+                    </span>
+                  </div>
+
+                  {/* Certificate Details */}
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="inline-block h-2 w-2 rounded-full bg-orange-500" />
+                        <span className={`text-[11px] font-medium uppercase tracking-wider ${mutedText}`}>
+                          {cert.issuer}
+                        </span>
+                      </div>
+                      <h3 className="text-base font-medium leading-snug">{cert.name}</h3>
+                    </div>
+
+                    <div
+                      className={`flex items-center justify-between border-t pt-3 text-xs font-medium ${
+                        isDark ? "border-zinc-800" : "border-zinc-200"
+                      }`}
+                    >
+                      <span>Preview Certificate</span>
+                      {hasLink ? (
+                        <a
+                          href={cert.credentialUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-orange-600 dark:text-orange-400 hover:underline"
+                        >
+                          Open Drive ↗
+                        </a>
+                      ) : (
+                        <span className={mutedText}>Details →</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+      {/* 3. EDUCATION, ACHIEVEMENTS, SKILLS & GITHUB STREAK (ORANGE, BLACK, WHITE) */}
+      <section id="about" className="relative z-10 mt-10 bg-black py-14 px-4 sm:px-6">
+        <div className="mx-auto max-w-[1240px] space-y-6">
+          {/* Row 1: Education + Achievements & Leadership */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Education Card */}
+            <div
+              className={`lg:col-span-6 rounded-2xl border p-6 sm:p-8 flex flex-col justify-between ${
+                isDark
+                  ? "border-zinc-800 bg-[#111113] text-zinc-100"
+                  : "border-zinc-200 bg-white text-zinc-950"
+              }`}
+            >
+              <div>
+                <span
+                  className={`inline-block rounded-lg border px-3 py-1 text-xs font-medium uppercase tracking-wider mb-5 ${
+                    isDark
+                      ? "border-zinc-700 bg-zinc-900 text-zinc-200"
+                      : "border-zinc-300 bg-zinc-100 text-zinc-800"
+                  }`}
+                >
+                  Education
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-medium leading-tight mb-3">
+                  {personalInfo.university}
+                </h2>
+                <p className={`text-sm font-semibold ${isDark ? "text-orange-400" : "text-orange-600"}`}>
+                  {personalInfo.degree} · CGPA {personalInfo.cgpa}
+                </p>
+                <p className={`text-xs mt-3 leading-relaxed ${isDark ? "text-zinc-400" : "text-zinc-600"}`}>
+                  Relevant Coursework: Machine Learning, Artificial Intelligence, Data Structures,
+                  Web Technologies, Cloud Computing, Operating Systems.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenResume}
+                className={`mt-6 flex w-full items-center justify-between rounded-xl px-4 py-3 text-xs font-medium transition cursor-pointer ${
+                  isDark
+                    ? "bg-white text-black hover:bg-zinc-200"
+                    : "bg-black text-white hover:bg-zinc-800"
+                }`}
+              >
+                <span>Open Full Resume PDF</span>
+                <span>↗</span>
+              </button>
+            </div>
+
+            {/* Achievements & Leadership Card */}
+            <div
+              className={`lg:col-span-6 rounded-2xl border p-6 sm:p-8 flex flex-col justify-between ${
+                isDark
+                  ? "border-orange-500/40 bg-[#1b110c] text-zinc-100"
+                  : "border-orange-500 bg-[#f95738] text-white"
+              }`}
+            >
+              <div>
+                <span
+                  className={`inline-block rounded-lg border px-3 py-1 text-xs font-medium uppercase tracking-wider mb-5 ${
+                    isDark
+                      ? "border-orange-500/40 bg-orange-500/15 text-orange-300"
+                      : "border-white/30 bg-black/15 text-white"
+                  }`}
+                >
+                  Achievements &amp; Leadership
+                </span>
+                <ul className="space-y-3 text-sm">
+                  <li
+                    className={`rounded-xl border px-4 py-3 ${
+                      isDark
+                        ? "border-orange-500/20 bg-black/40 text-zinc-200"
+                        : "border-white/20 bg-black/15 text-white"
+                    }`}
+                  >
+                    Built and deployed <strong>TORUS AI</strong> at Technical Hub Project Space 2026
+                    (7-day hackathon, <strong>900+ students across 160+ teams</strong>).
+                  </li>
+                  <li
+                    className={`rounded-xl border px-4 py-3 ${
+                      isDark
+                        ? "border-orange-500/20 bg-black/40 text-zinc-200"
+                        : "border-white/20 bg-black/15 text-white"
+                    }`}
+                  >
+                    Qualified for the <strong>second round</strong> of the India–Japan Hackathon in
+                    Hyderabad as part of a team.
+                  </li>
+                  <li
+                    className={`rounded-xl border px-4 py-3 ${
+                      isDark
+                        ? "border-orange-500/20 bg-black/40 text-zinc-200"
+                        : "border-white/20 bg-black/15 text-white"
+                    }`}
+                  >
+                    Open-source contributor,{" "}
+                    <strong>GirlScript Summer of Code (GSSoC) 2026</strong> &amp; team leader for
+                    graded academic projects.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Row 2: Technical Skills + GitHub Streak */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            {/* Technical Skills Card */}
+            <div
+              className={`lg:col-span-6 rounded-2xl border p-6 sm:p-8 ${
+                isDark
+                  ? "border-zinc-800 bg-[#111113] text-zinc-100"
+                  : "border-orange-200 bg-[#fff7ed] text-zinc-950"
+              }`}
+            >
+              <span
+                className={`inline-block rounded-lg border px-3 py-1 text-xs font-medium uppercase tracking-wider mb-5 ${
+                  isDark
+                    ? "border-orange-500/35 bg-orange-500/10 text-orange-300"
+                    : "border-orange-300 bg-white text-orange-700"
+                }`}
+              >
+                Technical Skills
+              </span>
+              <div className="space-y-4">
+                {Object.entries(skills).map(([group, items]) => (
+                  <div key={group}>
+                    <div
+                      className={`text-[11px] font-mono uppercase tracking-wider mb-2 ${
+                        isDark ? "text-orange-400/90" : "text-orange-700/90"
+                      }`}
+                    >
+                      {group}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {items.map((item) => (
+                        <div
+                          key={item}
+                          className={`flex min-w-[78px] flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-center transition ${
+                            isDark
+                              ? "border-zinc-800 bg-[#1b1b1f] text-zinc-100 hover:border-orange-500/40"
+                              : "border-orange-200 bg-white text-zinc-900 shadow-2xs"
+                          }`}
+                        >
+                          <SkillIcon name={item} size="md" />
+                          <span className="text-[11px] font-medium leading-tight">
+                            {item}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* GitHub Streak Card (Black & Orange) */}
+            <div className="lg:col-span-6 rounded-2xl border border-zinc-800 bg-[#09090b] text-zinc-100 p-6 sm:p-8 flex flex-col justify-between gap-5">
+              <div>
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <span className="inline-block rounded-lg border border-zinc-700 px-3 py-1 text-xs font-medium uppercase tracking-wider text-zinc-200">
+                    GitHub Streak &amp; Activity
+                  </span>
+                  <a
+                    href={personalInfo.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-mono text-orange-400 hover:underline"
+                  >
+                    @Bvs2006 ↗
+                  </a>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black p-2">
+                    <img
+                      src="https://github-readme-streak-stats.herokuapp.com/?user=Bvs2006&theme=dark&hide_border=true&background=000000&ring=f97316&fire=f97316&currStreakLabel=f97316"
+                      alt="GitHub Streak Stats for Bvs2006"
+                      loading="lazy"
+                      className="w-full h-auto rounded-lg"
+                    />
+                  </div>
+                  <div className="overflow-hidden rounded-xl border border-zinc-800 bg-black p-3">
+                    <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 mb-2">
+                      Contribution Graph
+                    </div>
+                    <img
+                      src="https://ghchart.rshah.org/f97316/Bvs2006"
+                      alt="GitHub Contribution Chart for Bvs2006"
+                      loading="lazy"
+                      className="w-full h-auto"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-between rounded-xl border border-orange-500/50 bg-orange-500/10 px-4 py-3 text-xs font-medium text-orange-300 hover:bg-orange-500/20 transition"
+              >
+                <span>View GitHub Profile</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. MINIMALIST FOOTER */}
+      <footer id="contact" className="relative z-10 mx-auto max-w-[1240px] px-4 py-10 sm:px-6 space-y-5">
+        <div className={`rounded-2xl border p-6 sm:p-8 ${cardBg}`}>
+          <h2 className="text-2xl sm:text-4xl font-normal tracking-tight">
+            Let&apos;s Create Something Exceptional Together
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {/* Quick Links (White / Charcoal) */}
+          <div
+            className={`rounded-2xl border p-5 space-y-2.5 ${
+              isDark
+                ? "border-zinc-800 bg-[#111113] text-zinc-100"
+                : "border-zinc-300/80 bg-white text-zinc-900"
+            }`}
+          >
+            <div className={`text-xs font-medium uppercase tracking-wider mb-3 ${mutedText}`}>
+              Quick Links
+            </div>
+            {[
+              { label: "Portfolio", action: () => scrollTo("work") },
+              { label: "About & Experience", action: () => scrollTo("about") },
+              { label: "Little World", action: handleOpenLittleWorld },
+              { label: "Resume / CV", action: handleOpenResume },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={item.action}
+                className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-medium transition cursor-pointer ${pillBtn}`}
+              >
+                <span>{item.label}</span>
+                <span>↗</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Contact (Orange) */}
+          <div
+            className={`rounded-2xl border p-5 space-y-2.5 ${
+              isDark
+                ? "border-orange-500/40 bg-[#1b110c] text-zinc-100"
+                : "border-orange-500 bg-[#f95738] text-white"
+            }`}
+          >
+            <div
+              className={`text-xs font-medium uppercase tracking-wider mb-3 ${
+                isDark ? "text-orange-300" : "text-white/90"
+              }`}
+            >
+              Contact
+            </div>
+            {[
+              { label: personalInfo.email, href: `mailto:${personalInfo.email}`, external: false },
+              { label: "+91 83318 93625", href: "tel:+918331893625", external: false },
+              { label: "LinkedIn", href: personalInfo.linkedin, external: true },
+              { label: "GitHub", href: personalInfo.github, external: true },
+            ].map((row) => (
+              <a
+                key={row.label}
+                href={row.href}
+                target={row.external ? "_blank" : undefined}
+                rel={row.external ? "noopener noreferrer" : undefined}
+                className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-medium transition ${
+                  isDark
+                    ? "border-orange-500/25 bg-black/40 text-zinc-100 hover:bg-black/60"
+                    : "border-white/25 bg-black/15 text-white hover:bg-black/25"
+                }`}
+              >
+                <span className="truncate">{row.label}</span>
+                <span>↗</span>
+              </a>
+            ))}
+          </div>
+
+          {/* Coding Profiles (Black) */}
+          <div className="rounded-2xl border border-zinc-800 bg-[#09090b] text-zinc-100 p-5 flex flex-col justify-between">
+            <div className="space-y-2.5">
+              <div className="text-xs font-medium uppercase tracking-wider mb-3 text-zinc-400">
+                Coding Profiles
+              </div>
+              {[
+                { label: "LeetCode", url: personalInfo.leetcode },
+                { label: "CodeChef", url: personalInfo.codechef },
+                { label: "Codeforces", url: personalInfo.codeforces },
+              ].map((profile) => (
+                <a
+                  key={profile.label}
+                  href={profile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/80 px-3.5 py-2.5 text-xs font-medium text-zinc-100 hover:border-orange-500/50 hover:text-orange-300 transition"
+                >
+                  <span>{profile.label}</span>
+                  <span>↗</span>
+                </a>
+              ))}
+            </div>
+            <div className="pt-4 text-[11px] text-zinc-500">
+              © {new Date().getFullYear()} {personalInfo.name}.
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* ── Project Case Study Modal ── */}
+      {selectedProject && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div
+            className={`w-full max-w-2xl rounded-2xl border overflow-hidden shadow-2xl ${cardBg}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {selectedProject.id === "proj-3" || selectedProject.name.toLowerCase().includes("marketpilot") ? (
+              <div className="p-4 pb-0">
+                <MarketPilotDemo isDark={isDark} />
+              </div>
+            ) : (
+              <img
+                src={selectedProject.img}
+                alt={selectedProject.alt}
+                className="w-full h-56 object-cover"
+              />
+            )}
+            <div className="p-6 space-y-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className={`text-xs font-medium uppercase tracking-wider ${mutedText}`}>
+                    {selectedProject.tag}{selectedProject.role ? ` · ${selectedProject.role}` : ""}
+                  </div>
+                  <h3 className="text-2xl font-semibold mt-1">{selectedProject.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className={`rounded-full border px-3 py-1 text-xs font-medium cursor-pointer ${pillBtn}`}
+                >
+                  Close ✕
+                </button>
+              </div>
+
+              {/* Modal View Tabs */}
+              <div className={`flex gap-2 border-b pb-3 ${isDark ? "border-zinc-800" : "border-zinc-200"}`}>
+                <button
+                  type="button"
+                  onClick={() => setModalTab("overview")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
+                    modalTab === "overview"
+                      ? isDark
+                        ? "bg-zinc-100 text-zinc-950"
+                        : "bg-zinc-900 text-white"
+                      : pillBtn
+                  }`}
+                >
+                  Case Study
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setModalTab("architecture")}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer transition ${
+                    modalTab === "architecture"
+                      ? isDark
+                        ? "bg-zinc-100 text-zinc-950"
+                        : "bg-zinc-900 text-white"
+                      : pillBtn
+                  }`}
+                >
+                  Architecture Flow
+                </button>
+              </div>
+
+              {modalTab === "architecture" ? (
+                <div className="space-y-3">
+                  {/* Visual Step-by-Step Pipeline */}
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                    {[
+                      {
+                        step: "01 · Input",
+                        label: "Trigger / UI",
+                        detail: selectedProject.stack[0] || "Client",
+                      },
+                      {
+                        step: "02 · Core",
+                        label: "Processing",
+                        detail: selectedProject.stack[1] || "Engine",
+                      },
+                      {
+                        step: "03 · Data",
+                        label: "State & Guardrails",
+                        detail: selectedProject.stack[2] || "Storage",
+                      },
+                      {
+                        step: "04 · Output",
+                        label: "Delivery",
+                        detail: selectedProject.stack[3] || "Production",
+                      },
+                    ].map((node, i) => (
+                      <div
+                        key={node.step}
+                        className={`relative rounded-xl border p-3 ${subtleCardBg}`}
+                      >
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-orange-600 dark:text-orange-400">
+                          {node.step}
+                        </div>
+                        <div className="font-semibold mt-0.5">{node.label}</div>
+                        <div className={`text-[11px] mt-0.5 ${mutedText}`}>{node.detail}</div>
+                        {i < 3 && (
+                          <span className="hidden sm:inline-block absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 text-xs font-bold text-zinc-400">
+                            →
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className={`rounded-xl border p-3.5 ${subtleCardBg}`}>
+                    <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1 ${mutedText}`}>
+                      Architecture &amp; Engineering Decisions
+                    </div>
+                    <p className="text-xs leading-relaxed">
+                      {selectedProject.architecture || selectedProject.details || selectedProject.desc}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <p className={`text-sm leading-relaxed ${isDark ? "text-zinc-300" : "text-zinc-700"}`}>
+                    {selectedProject.details || selectedProject.desc}
+                  </p>
+                  {selectedProject.problem && (
+                    <div className="grid grid-cols-1 gap-3 pt-1">
+                      <div className={`rounded-xl border p-3.5 ${subtleCardBg}`}>
+                        <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1 ${mutedText}`}>
+                          Problem &amp; Constraints
+                        </div>
+                        <p className="text-xs leading-relaxed">{selectedProject.problem}</p>
+                      </div>
+                      <div className={`rounded-xl border p-3.5 ${subtleCardBg}`}>
+                        <div className={`text-[11px] font-semibold uppercase tracking-wider mb-1 ${mutedText}`}>
+                          Impact
+                        </div>
+                        <p className="text-xs leading-relaxed">{selectedProject.impact}</p>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {selectedProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className={`rounded-full border px-3 py-1 text-xs font-medium ${pillBtn}`}
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-3 pt-2">
                 {selectedProject.demoUrl && (
                   <a
                     href={selectedProject.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{
-                      fontFamily: "'Outfit', sans-serif",
-                      fontSize: "0.88rem",
-                      background: "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
-                      color: "#ffffff",
-                      padding: "0.85rem 1.75rem",
-                      borderRadius: "12px",
-                      textDecoration: "none",
-                      fontWeight: 700,
-                      boxShadow: "0 6px 20px rgba(99, 102, 241, 0.4)",
-                    }}
+                    className="rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 px-4 py-2 text-xs font-semibold"
                   >
-                    View Live Deployment ↗
+                    Live Demo ↗
                   </a>
                 )}
                 {selectedProject.githubUrl && (
@@ -605,17 +1311,7 @@ export default function App() {
                     href={selectedProject.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    style={{
-                      fontFamily: "'Outfit', sans-serif",
-                      fontSize: "0.88rem",
-                      background: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.05)",
-                      color: textMain,
-                      border: `1px solid ${cardBorder}`,
-                      padding: "0.85rem 1.75rem",
-                      borderRadius: "12px",
-                      textDecoration: "none",
-                      fontWeight: 600,
-                    }}
+                    className={`rounded-xl border px-4 py-2 text-xs font-semibold ${pillBtn}`}
                   >
                     GitHub Repository ↗
                   </a>
@@ -626,1185 +1322,121 @@ export default function App() {
         </div>
       )}
 
-      {/* ── TOP NAVIGATION ── */}
-      <nav
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 40,
-          height: 70,
-          padding: "0 clamp(1rem, 4vw, 3.5rem)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background: navBg,
-          backdropFilter: scrolled ? "blur(20px)" : "none",
-          WebkitBackdropFilter: scrolled ? "blur(20px)" : "none",
-          borderBottom: scrolled ? `1px solid ${cardBorder}` : "none",
-          transition: "all 0.35s ease",
-        }}
-      >
-        <button
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          style={{
-            fontFamily: "'Outfit', sans-serif",
-            fontSize: "1.3rem",
-            fontWeight: 900,
-            border: "none",
-            background: "none",
-            cursor: "pointer",
-            letterSpacing: "-0.03em",
-            display: "inline-flex",
-            alignItems: "center",
-          }}
-        >
-          <span className={isDark ? "gradient-logo-dark" : "gradient-logo-light"}>
-            VSB
-          </span>
-          <span style={{ color: "#06b6d4" }}>.dev</span>
-        </button>
-
-        {/* Desktop Links */}
-        <div style={{ display: "flex", gap: "1.75rem", alignItems: "center" }} className="hidden md:flex">
-          {NAV.map(({ id, label }) => (
-            <button
-              key={id}
-              onClick={() => scrollTo(id)}
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.72rem",
-                letterSpacing: "0.08em",
-                textTransform: "uppercase",
-                color: activeSection === id ? (isDark ? "#a5b4fc" : "#4338ca") : textMuted,
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-                transition: "color 0.2s",
-                position: "relative",
-                padding: "0.25rem 0",
-                fontWeight: activeSection === id ? 700 : 500,
-              }}
-            >
-              {label}
-              {activeSection === id && (
-                <span
-                  style={{
-                    position: "absolute",
-                    bottom: -2,
-                    left: 0,
-                    right: 0,
-                    height: "2px",
-                    background: "linear-gradient(90deg, #6366f1, #06b6d4)",
-                    borderRadius: "999px",
-                    boxShadow: "0 0 10px #6366f1",
-                  }}
-                />
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* Action Buttons: Little World + Theme Toggle + Resume + Mobile Toggle */}
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-          <button
-            type="button"
-            onClick={handleOpenLittleWorld}
-            style={{
-              fontFamily: "var(--font-mono)",
-              fontSize: "0.72rem",
-              fontWeight: 700,
-              color: "#fff7ed",
-              background: "linear-gradient(135deg, rgba(249, 115, 22, 0.85), rgba(245, 158, 11, 0.85))",
-              border: "1px solid rgba(251, 146, 60, 0.6)",
-              borderRadius: "10px",
-              padding: "0.48rem 0.85rem",
-              cursor: "pointer",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "0.4rem",
-              boxShadow: "0 4px 16px rgba(249, 115, 22, 0.28)",
-              whiteSpace: "nowrap",
-            }}
-          >
-            <span>🛋️</span>
-            <span>Little World</span>
-          </button>
-
-          {/* Dark / Light Mode Toggle */}
-          <ThemeToggle
-            isDark={isDark}
-            onToggle={toggleTheme}
-          />
-
-          {personalInfo.resumeUrl && (
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontFamily: "'Outfit', sans-serif",
-                fontSize: "0.8rem",
-                fontWeight: 700,
-                color: isDark ? "#ffffff" : "#4338ca",
-                background: isDark ? "rgba(99, 102, 241, 0.2)" : "rgba(99, 102, 241, 0.1)",
-                border: `1px solid ${isDark ? "rgba(99, 102, 241, 0.45)" : "rgba(99, 102, 241, 0.3)"}`,
-                borderRadius: "10px",
-                padding: "0.5rem 1rem",
-                textDecoration: "none",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.4rem",
-                transition: "all 0.2s",
-              }}
-            >
-              <span>📄</span> Resume
-            </a>
-          )}
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden"
-            style={{
-              background: "none",
-              border: "none",
-              color: textMain,
-              fontSize: "1.4rem",
-              cursor: "pointer",
-            }}
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? "✕" : "☰"}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobile Backdrop & Drawer */}
-      {mobileMenuOpen && (
-        <div
-          onClick={() => setMobileMenuOpen(false)}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 49,
-            background: "rgba(0, 0, 0, 0.65)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-            animation: "fadeIn 0.2s ease-out",
-          }}
-        >
+      {/* ── Certificate Credential Modal ── */}
+      {selectedCert && (() => {
+        const driveId = getDriveFileId(selectedCert.credentialUrl);
+        return (
           <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: "absolute",
-              top: 70,
-              left: 0,
-              right: 0,
-              background: isDark ? "rgba(6, 20, 15, 0.96)" : "rgba(255, 255, 255, 0.97)",
-              backdropFilter: "blur(28px)",
-              WebkitBackdropFilter: "blur(28px)",
-              borderBottom: `1px solid ${isDark ? "rgba(52, 211, 153, 0.3)" : "rgba(99, 102, 241, 0.2)"}`,
-              borderRadius: "0 0 28px 28px",
-              padding: "1.5rem clamp(1rem, 4vw, 2rem) 2rem",
-              display: "flex",
-              flexDirection: "column",
-              gap: "1.25rem",
-              boxShadow: isDark ? "0 25px 60px rgba(0, 0, 0, 0.9)" : "0 20px 40px rgba(0, 0, 0, 0.15)",
-              animation: "widgetPop 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
+            className="fixed inset-0 z-[115] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            onClick={() => setSelectedCert(null)}
           >
-            {/* Quick Action Pills in Mobile Menu */}
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", paddingBottom: "1rem", borderBottom: `1px solid ${cardBorder}` }}>
-              <button
-                onClick={() => toggleTheme()}
-                style={{
-                  flex: 1,
-                  fontFamily: "'Outfit', sans-serif",
-                  fontSize: "0.78rem",
-                  fontWeight: 700,
-                  color: textMain,
-                  background: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)",
-                  border: `1px solid ${cardBorder}`,
-                  borderRadius: "10px",
-                  padding: "0.55rem 0.75rem",
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.35rem",
-                  cursor: "pointer",
-                }}
-              >
-                <span>{isDark ? "☀️ Light Mode" : "🌙 Dark Mode"}</span>
-              </button>
-
-              {personalInfo.resumeUrl && (
-                <a
-                  href={personalInfo.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    fontFamily: "'Outfit', sans-serif",
-                    fontSize: "0.78rem",
-                    fontWeight: 700,
-                    color: "#ffffff",
-                    background: "linear-gradient(135deg, #6366f1, #06b6d4)",
-                    borderRadius: "10px",
-                    padding: "0.55rem 0.9rem",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: "0.35rem",
-                    textDecoration: "none",
-                  }}
-                >
-                  <span>📄</span> CV
-                </a>
-              )}
-            </div>
-
-            {/* Nav Links */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              {NAV.map(({ id, label }, i) => (
-                <button
-                  key={id}
-                  onClick={() => {
-                    scrollTo(id);
-                  }}
-                  style={{
-                    fontFamily: "'Outfit', sans-serif",
-                    fontSize: "1rem",
-                    fontWeight: activeSection === id ? 800 : 600,
-                    color: activeSection === id ? (isDark ? "#34d399" : "#4f46e5") : textMain,
-                    background: activeSection === id
-                      ? (isDark ? "rgba(52, 211, 153, 0.12)" : "rgba(99, 102, 241, 0.08)")
-                      : "transparent",
-                    border: activeSection === id
-                      ? `1px solid ${isDark ? "rgba(52, 211, 153, 0.3)" : "rgba(99, 102, 241, 0.2)"}`
-                      : "1px solid transparent",
-                    borderRadius: "12px",
-                    padding: "0.75rem 1rem",
-                    cursor: "pointer",
-                    textAlign: "left",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    transition: "all 0.2s ease",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.7rem", color: textMuted }}>
-                      0{i + 1}
-                    </span>
-                    <span>{label}</span>
-                  </div>
-                  {activeSection === id && (
-                    <span style={{ fontSize: "0.8rem", color: isDark ? "#34d399" : "#6366f1" }}>●</span>
-                  )}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── 3D HERO SECTION ── */}
-      <section
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "7.5rem clamp(1.5rem, 5vw, 6rem) 4rem",
-          position: "relative",
-          zIndex: 10,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1300,
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-            gap: "3.5rem",
-            alignItems: "center",
-          }}
-        >
-          {/* Hero Typography */}
-          <div>
             <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                background: isDark ? "rgba(6, 182, 212, 0.1)" : "rgba(2, 132, 199, 0.08)",
-                border: "1px solid var(--border-glow)",
-                borderRadius: "999px",
-                padding: "0.4rem 1rem",
-                marginBottom: "1.5rem",
-              }}
+              className={`w-full ${driveId ? "max-w-3xl" : "max-w-md"} rounded-2xl border p-6 space-y-4 shadow-2xl ${cardBg}`}
+              onClick={(e) => e.stopPropagation()}
             >
-              <span style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--accent-secondary)", boxShadow: "0 0 10px var(--accent-secondary)" }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", color: isDark ? "#e2e8f0" : "var(--accent-highlight)", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
-                {personalInfo.title}
-              </span>
-            </div>
-
-            <h1
-              style={{
-                fontFamily: "var(--font-heading)",
-                fontSize: "clamp(3rem, 7vw, 5.8rem)",
-                lineHeight: 1.05,
-                fontWeight: 900,
-                color: textMain,
-                letterSpacing: "-0.03em",
-                margin: "0 0 1rem 0",
-              }}
-            >
-              Venkata <br />
-              <span className={isDark ? "gradient-name-dark" : "gradient-name-light"}>
-                Srujith
-              </span> <br />
-              Bellamkonda
-            </h1>
-
-            {/* Dynamic Typewriter Role Subtitle */}
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                marginBottom: "1.25rem",
-                minHeight: "28px",
-              }}
-            >
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.72rem", color: "var(--accent-primary)", fontWeight: 700 }}>
-                &gt;
-              </span>
-              <span
-                style={{
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "clamp(0.85rem, 1.5vw, 1.05rem)",
-                  fontWeight: 700,
-                  color: "var(--accent-highlight)",
-                  letterSpacing: "0.02em",
-                }}
-              >
-                {typedText}
-              </span>
-              <span
-                style={{
-                  display: "inline-block",
-                  width: 8,
-                  height: 18,
-                  background: isDark ? "#34d399" : "#6366f1",
-                  borderRadius: "2px",
-                  animation: "pulseGlow 0.8s ease-in-out infinite",
-                }}
-              />
-            </div>
-
-            <p style={{ fontSize: "clamp(1rem, 1.8vw, 1.15rem)", color: textMuted, lineHeight: 1.75, maxWidth: 520, margin: "0 0 2.25rem 0" }}>
-              {personalInfo.tagline}
-            </p>
-
-            {/* CTAs */}
-            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
-              <button
-                onClick={() => {
-                  scrollTo("projects");
-                }}
-                style={{
-                  fontFamily: "'Outfit', sans-serif",
-                  fontSize: "0.9rem",
-                  fontWeight: 800,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  background: "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
-                  color: "#ffffff",
-                  border: "none",
-                  borderRadius: "14px",
-                  padding: "1rem 2.4rem",
-                  cursor: "pointer",
-                  boxShadow: "0 10px 30px rgba(99, 102, 241, 0.45)",
-                  transition: "all 0.25s",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = "translateY(-3px) scale(1.02)";
-                  e.currentTarget.style.boxShadow = "0 15px 40px rgba(99, 102, 241, 0.65)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "translateY(0) scale(1)";
-                  e.currentTarget.style.boxShadow = "0 10px 30px rgba(99, 102, 241, 0.45)";
-                }}
-              >
-                View Works ({projects.length}) →
-              </button>
-
-              {personalInfo.resumeUrl && (
-                <a
-                  href={personalInfo.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    fontFamily: "'Outfit', sans-serif",
-                    fontSize: "0.9rem",
-                    fontWeight: 800,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.05em",
-                    background: isDark ? "rgba(255, 255, 255, 0.06)" : "#ffffff",
-                    color: textMain,
-                    border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.2)" : "rgba(99, 102, 241, 0.3)"}`,
-                    borderRadius: "14px",
-                    padding: "1rem 2rem",
-                    textDecoration: "none",
-                    transition: "all 0.25s",
-                    boxShadow: isDark ? "none" : "0 4px 15px rgba(99, 102, 241, 0.1)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = "#a5b4fc";
-                    e.currentTarget.style.transform = "translateY(-3px)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = isDark ? "rgba(255, 255, 255, 0.2)" : "rgba(99, 102, 241, 0.3)";
-                    e.currentTarget.style.transform = "translateY(0)";
-                  }}
-                >
-                  Download CV 📄
-                </a>
-              )}
-            </div>
-
-            {/* Social Links */}
-            <div style={{ display: "flex", gap: "1.25rem", marginTop: "3rem", alignItems: "center", flexWrap: "wrap" }}>
-              {[
-                { label: "GitHub", href: personalInfo.github },
-                { label: "LinkedIn", href: personalInfo.linkedin },
-                { label: "LeetCode", href: personalInfo.leetcode },
-                { label: "Email", href: `mailto:${personalInfo.email}` },
-              ].map(({ label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "0.75rem",
-                    color: textMuted,
-                    textDecoration: "none",
-                    transition: "color 0.2s",
-                    fontWeight: 500,
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = "#38bdf8")}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = textMuted)}
-                >
-                  {label} ↗
-                </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Hero Portrait Showcase (Right Card Removed) */}
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
-            <div
-              style={{
-                position: "relative",
-                width: "min(430px, 100%)",
-                aspectRatio: "4 / 4.6",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              {/* Ambient Cyan / Purple Rim Glow matching the portrait */}
-              <div
-                style={{
-                  position: "absolute",
-                  inset: "8%",
-                  borderRadius: "999px",
-                  background:
-                    "radial-gradient(circle at 30% 45%, rgba(6, 182, 212, 0.32), transparent 55%), radial-gradient(circle at 75% 45%, rgba(168, 85, 247, 0.28), transparent 55%)",
-                  filter: "blur(36px)",
-                  pointerEvents: "none",
-                }}
-              />
-
-              {/* Frameless Seamless Portrait Container */}
-              <div
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: "36px",
-                  overflow: "hidden",
-                  boxShadow: isDark
-                    ? "0 30px 70px rgba(0, 0, 0, 0.75)"
-                    : "0 25px 60px rgba(15, 23, 42, 0.18)",
-                  border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(15, 23, 42, 0.1)"}`,
-                }}
-              >
-                <img
-                  src="/profile-hero.jpg"
-                  alt={personalInfo.name}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    objectPosition: "center 18%",
-                    display: "block",
-                  }}
-                />
-
-                {/* Smooth Bottom Vignette Fade */}
-                <div
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    background: isDark
-                      ? "linear-gradient(to top, rgba(3, 20, 14, 0.92) 0%, rgba(3, 20, 14, 0.25) 28%, transparent 55%)"
-                      : "linear-gradient(to top, rgba(15, 23, 42, 0.7) 0%, rgba(15, 23, 42, 0.15) 28%, transparent 55%)",
-                    pointerEvents: "none",
-                  }}
-                />
-
-                {/* Minimal Floating Status Pill */}
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: "1.25rem",
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.5rem",
-                    padding: "0.45rem 1rem",
-                    borderRadius: "999px",
-                    background: "rgba(6, 18, 13, 0.78)",
-                    backdropFilter: "blur(14px)",
-                    WebkitBackdropFilter: "blur(14px)",
-                    border: "1px solid rgba(52, 211, 153, 0.35)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <span
-                    style={{
-                      width: 7,
-                      height: 7,
-                      borderRadius: "50%",
-                      background: "#10b981",
-                      boxShadow: "0 0 10px #10b981",
-                    }}
-                  />
-                  <span
-                    style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: "0.66rem",
-                      fontWeight: 700,
-                      color: "#ecfdf5",
-                      letterSpacing: "0.06em",
-                    }}
-                  >
-                    OPEN TO AI/ML & FULL-STACK ROLES
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── ABOUT SECTION ── */}
-      <section id="about" style={{ padding: "clamp(4.5rem, 8vh, 6rem) clamp(1rem, 4vw, 6rem)", position: "relative", zIndex: 10 }}>
-        <div style={{ maxWidth: 1300, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.25rem" }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: "#6366f1", letterSpacing: "0.2em", fontWeight: 700 }}>
-              01
-            </span>
-            <div style={{ flex: 1, height: "1px", background: "linear-gradient(to right, rgba(99, 102, 241, 0.5), transparent)" }} />
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: textMuted, letterSpacing: "0.16em", textTransform: "uppercase" }}>
-              About & Background
-            </span>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "4rem", alignItems: "start" }}>
-            <div>
-              <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "clamp(2.2rem, 4vw, 3.8rem)", fontWeight: 800, lineHeight: 1.08, color: textMain, marginBottom: "1.5rem" }}>
-                Where algorithms <br />
-                <span className="gradient-cyan">meet</span> the real world.
-              </h2>
-              <p style={{ color: textMuted, fontSize: "1rem", lineHeight: 1.8, marginBottom: "1rem" }}>
-                {personalInfo.bio1}
-              </p>
-              <p style={{ color: textMuted, fontSize: "1rem", lineHeight: 1.8, marginBottom: "2rem" }}>
-                {personalInfo.bio2}
-              </p>
-
-              {/* Stat Chips */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(110px, 1fr))", gap: "0.75rem" }}>
-                {[
-                  { v: personalInfo.cgpa, l: "CGPA", c: "#6366f1" },
-                  { v: personalInfo.problemsCount, l: "Problems", c: "#06b6d4" },
-                  { v: String(projects.length), l: "Projects", c: "#f43f5e" },
-                  { v: personalInfo.class12Score || "95.8%", l: "Class XII", c: "#f59e0b" },
-                ].map(({ v, l, c }) => (
-                  <Card3D key={l} maxTilt={10} accentColor={c} isDark={isDark}>
-                    <div
-                      style={{
-                        background: cardBg,
-                        border: `1px solid ${cardBorder}`,
-                        borderRadius: "16px",
-                        padding: "1rem 0.5rem",
-                        textAlign: "center",
-                      }}
-                    >
-                      <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.65rem", fontWeight: 800, color: c, margin: 0, lineHeight: 1 }}>
-                        {v}
-                      </p>
-                      <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.62rem", color: textMuted, textTransform: "uppercase", letterSpacing: "0.08em", margin: "6px 0 0 0", fontWeight: 600 }}>
-                        {l}
-                      </p>
-                    </div>
-                  </Card3D>
-                ))}
-              </div>
-            </div>
-
-              {/* Academic Journey Card */}
-              <Card3D maxTilt={12} accentColor="#06b6d4" isDark={isDark}>
-                <div
-                  style={{
-                    background: cardBg,
-                    backdropFilter: "blur(20px)",
-                    border: `1px solid ${isDark ? "rgba(6, 182, 212, 0.3)" : "rgba(6, 182, 212, 0.25)"}`,
-                    borderRadius: "28px",
-                    padding: "2.25rem",
-                    boxShadow: isDark ? "0 20px 50px rgba(0,0,0,0.5)" : "0 20px 50px rgba(6, 182, 212, 0.08)",
-                  }}
-                >
-                  <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.4rem", fontWeight: 800, color: textMain, marginBottom: "1.5rem" }}>
-                    Academic & Technical Path
-                  </h3>
-
-                  <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-                    {[
-                      { label: "University", value: personalInfo.university },
-                      { label: "Degree Program", value: personalInfo.degree },
-                      { label: "CGPA (Current)", value: personalInfo.cgpa },
-                      { label: "Pre-University (XII)", value: personalInfo.class12 },
-                      { label: "Competitive Stats", value: `${personalInfo.problemsCount} Solved across 6 Platforms` },
-                      { label: "Primary Email", value: personalInfo.email },
-                    ].map(({ label, value }) => (
-                      <div key={label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: "0.75rem", borderBottom: `1px solid ${isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)"}` }}>
-                        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.68rem", color: textMuted, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>
-                          {label}
-                        </span>
-                        <span style={{ fontSize: "0.88rem", color: textMain, fontWeight: 500, textAlign: "right" }}>
-                          {value}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Card3D>
-            </div>
-          </div>
-        </section>
-
-      {/* ── WORK EXPERIENCE SECTION ── */}
-      <ExperienceSection experiences={store.experiences} isDark={isDark} />
-
-      {/* ── PROJECTS SECTION ── */}
-      <section id="projects" style={{ padding: "clamp(4.5rem, 8vh, 6rem) clamp(1rem, 4vw, 6rem)", position: "relative", zIndex: 10 }}>
-        <div style={{ maxWidth: 1300, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.25rem" }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: "#f43f5e", letterSpacing: "0.2em", fontWeight: 700 }}>
-              03
-            </span>
-            <div style={{ flex: 1, height: "1px", background: "linear-gradient(to right, rgba(244, 63, 94, 0.5), transparent)" }} />
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: textMuted, letterSpacing: "0.16em", textTransform: "uppercase" }}>
-              Featured Systems & Works
-            </span>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "2rem", flexWrap: "wrap", gap: "1rem" }}>
-            <div>
-              <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "clamp(2rem, 4vw, 3.6rem)", fontWeight: 800, lineHeight: 1.08, color: textMain, margin: 0 }}>
-                Things I've <span className="gradient-rose">built</span>
-              </h2>
-              <p style={{ color: textMuted, fontSize: "0.95rem", margin: "0.5rem 0 0 0" }}>
-                Click any 3D card for deep-dive architecture breakdown and source code.
-              </p>
-            </div>
-
-            {/* Interactive Category Filter Tabs */}
-            <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap", background: isDark ? "rgba(0, 0, 0, 0.4)" : "rgba(0, 0, 0, 0.04)", padding: "4px", borderRadius: "14px", border: `1px solid ${cardBorder}` }}>
-              {["All", "AI / ML", "Full Stack", "Systems", "Desktop"].map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => {
-                    setProjectFilter(cat);
-                  }}
-                  style={{
-                    fontFamily: "'Outfit', sans-serif",
-                    fontSize: "0.78rem",
-                    fontWeight: projectFilter === cat ? 800 : 500,
-                    color: projectFilter === cat ? "#ffffff" : textMuted,
-                    background: projectFilter === cat ? "linear-gradient(135deg, #f43f5e 0%, #fb7185 100%)" : "transparent",
-                    border: "none",
-                    borderRadius: "10px",
-                    padding: "0.4rem 0.85rem",
-                    cursor: "pointer",
-                    transition: "all 0.2s ease",
-                    boxShadow: projectFilter === cat ? "0 4px 15px rgba(244, 63, 94, 0.45)" : "none",
-                  }}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 360px), 1fr))", gap: "2rem" }}>
-            {((projects || []).filter((p) => {
-              if (projectFilter === "All") return true;
-              if (projectFilter === "AI / ML") return p.tag.includes("AI") || p.tag.includes("ML") || (p.stack || []).some((s) => s.toLowerCase().includes("python") || s.toLowerCase().includes("scikit") || s.toLowerCase().includes("nltk"));
-              if (projectFilter === "Full Stack") return p.tag.includes("Full Stack") || (p.stack || []).some((s) => s.toLowerCase().includes("react") || s.toLowerCase().includes("node") || s.toLowerCase().includes("firebase"));
-              if (projectFilter === "Systems") return p.tag.includes("Systems") || (p.stack || []).some((s) => s.toLowerCase().includes("c++"));
-              if (projectFilter === "Desktop") return p.tag.includes("Desktop") || (p.stack || []).some((s) => s.toLowerCase().includes("java") || s.toLowerCase().includes("swing"));
-              return true;
-            })).map((p) => (
-              <Card3D
-                key={p.id}
-                maxTilt={12}
-                accentColor={p.accent || "#6366f1"}
-                isDark={isDark}
-                onClick={() => {
-                  setSelectedProject(p);
-                }}
-                style={{ height: "100%" }}
-              >
-                <div
-                  id={`project-card-${p.id}`}
-                  style={{
-                    background: cardBg,
-                    backdropFilter: "blur(24px)",
-                    WebkitBackdropFilter: "blur(24px)",
-                    border: `1px solid ${p.accent || "#6366f1"}33`,
-                    borderRadius: "26px",
-                    overflow: "hidden",
-                    display: "flex",
-                    flexDirection: "column",
-                    height: "100%",
-                    boxShadow: isDark ? "0 20px 50px rgba(0, 0, 0, 0.6)" : "0 15px 40px rgba(99, 102, 241, 0.08)",
-                    transformStyle: "preserve-3d",
-                  }}
-                >
-                  {/* Realistic Browser Window Bar */}
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
                   <div
-                    style={{
-                      background: isDark ? "rgba(0, 0, 0, 0.45)" : "rgba(241, 245, 249, 0.9)",
-                      padding: "0.65rem 1rem",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      borderBottom: `1px solid ${isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)"}`,
-                    }}
+                    className="h-11 w-11 rounded-xl flex items-center justify-center text-xl shrink-0"
+                    style={{ backgroundColor: selectedCert.bg, color: selectedCert.color }}
                   >
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#ef4444" }} />
-                      <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#f59e0b" }} />
-                      <span style={{ width: 9, height: 9, borderRadius: "50%", background: "#10b981" }} />
-                    </div>
-                    <div
-                      style={{
-                        background: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.04)",
-                        borderRadius: "999px",
-                        padding: "0.15rem 0.75rem",
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: "0.6rem",
-                        color: textMuted,
-                        border: `1px solid ${isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.05)"}`,
-                      }}
-                    >
-                      bvs://work/{p.id}
-                    </div>
-                    <span style={{ fontSize: "0.75rem", color: p.accent || "#6366f1", fontWeight: 700 }}>↗</span>
+                    {selectedCert.icon}
                   </div>
-
-                  {/* Image with subtle gradient overlay */}
-                  <div style={{ position: "relative", height: "185px", overflow: "hidden", background: "#111022" }}>
-                    <img
-                      src={p.img}
-                      alt={p.alt || p.name}
-                      loading="lazy"
-                      style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)" }}
-                      onMouseEnter={(e) => (e.currentTarget.style.transform = "scale(1.08)")}
-                      onMouseLeave={(e) => (e.currentTarget.style.transform = "scale(1)")}
-                    />
-                    <div style={{ position: "absolute", inset: 0, background: isDark ? "linear-gradient(to bottom, transparent 35%, rgba(15, 14, 28, 0.95) 100%)" : "linear-gradient(to bottom, transparent 35%, rgba(255, 255, 255, 0.95) 100%)" }} />
-                    <span
-                      style={{
-                        position: "absolute",
-                        bottom: "0.85rem",
-                        left: "0.85rem",
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: "0.62rem",
-                        color: p.accent || "#6366f1",
-                        background: isDark ? "rgba(15, 14, 28, 0.92)" : "rgba(255, 255, 255, 0.92)",
-                        border: `1px solid ${p.accent || "#6366f1"}55`,
-                        borderRadius: "8px",
-                        padding: "0.25rem 0.75rem",
-                        letterSpacing: "0.08em",
-                        textTransform: "uppercase",
-                        fontWeight: 700,
-                        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
-                      }}
-                    >
-                      {p.tag}
-                    </span>
-                  </div>
-
-                  <div style={{ padding: "1.6rem", display: "flex", flexDirection: "column", flex: 1, justifyContent: "space-between", gap: "1rem" }}>
-                    <div>
-                      <h3 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.35rem", fontWeight: 800, color: textMain, margin: "0 0 0.5rem 0", letterSpacing: "-0.01em" }}>
-                        {p.name}
-                      </h3>
-                      <p style={{ color: textMuted, fontSize: "0.88rem", lineHeight: 1.6, margin: 0 }}>
-                        {p.desc}
-                      </p>
+                  <div>
+                    <div className={`text-xs font-medium uppercase tracking-wider ${mutedText}`}>
+                      {selectedCert.issuer} · {selectedCert.year}
                     </div>
-
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-                      {(p.stack || []).map((s) => (
-                        <span
-                          key={s}
-                          style={{
-                            fontFamily: "'JetBrains Mono', monospace",
-                            fontSize: "0.65rem",
-                            color: isDark ? "#cbd5e1" : "#475569",
-                            background: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(99, 102, 241, 0.06)",
-                            border: `1px solid ${cardBorder}`,
-                            borderRadius: "6px",
-                            padding: "0.22rem 0.55rem",
-                            fontWeight: 500,
-                          }}
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
+                    <h3 className="text-lg font-semibold leading-snug mt-0.5">
+                      {selectedCert.name}
+                    </h3>
                   </div>
                 </div>
-              </Card3D>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SKILLS SECTION ── */}
-      <section id="skills" style={{ padding: "clamp(4.5rem, 8vh, 6rem) clamp(1rem, 4vw, 6rem)", position: "relative", zIndex: 10 }}>
-        <div style={{ maxWidth: 1300, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.25rem" }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: "#a855f7", letterSpacing: "0.2em", fontWeight: 700 }}>
-              04
-            </span>
-            <div style={{ flex: 1, height: "1px", background: "linear-gradient(to right, rgba(168, 85, 247, 0.5), transparent)" }} />
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: textMuted, letterSpacing: "0.16em", textTransform: "uppercase" }}>
-              Technical Arsenal
-            </span>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "2.5rem", flexWrap: "wrap", gap: "1.5rem" }}>
-            <div>
-              <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "clamp(2rem, 4vw, 3.6rem)", fontWeight: 800, lineHeight: 1.08, color: textMain, margin: 0 }}>
-                Skills & <span className="gradient-purple">Technologies</span>
-              </h2>
-              <p style={{ color: textMuted, fontSize: "0.95rem", margin: "0.5rem 0 0 0" }}>
-                Production-tested tools, frameworks, algorithms, and infrastructure systems.
-              </p>
-            </div>
-
-            {/* Skill Live Filter Input */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", background: isDark ? "rgba(0, 0, 0, 0.4)" : "rgba(0, 0, 0, 0.04)", border: `1px solid ${cardBorder}`, padding: "0.45rem 1rem", borderRadius: "14px", width: "100%", maxWidth: 320 }}>
-              <span style={{ fontSize: "0.9rem", color: isDark ? "#a855f7" : "#7c3aed" }}>🔍</span>
-              <input
-                type="text"
-                value={skillSearch}
-                onChange={(e) => setSkillSearch(e.target.value)}
-                placeholder="Filter tech stack..."
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  outline: "none",
-                  fontFamily: "'Outfit', sans-serif",
-                  fontSize: "0.85rem",
-                  color: textMain,
-                  width: "100%",
-                }}
-              />
-              {skillSearch && (
                 <button
-                  onClick={() => setSkillSearch("")}
-                  style={{ background: "none", border: "none", color: textMuted, cursor: "pointer", fontSize: "0.75rem" }}
+                  type="button"
+                  onClick={() => setSelectedCert(null)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium cursor-pointer ${pillBtn}`}
                 >
                   ✕
                 </button>
-              )}
-            </div>
-          </div>
+              </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1.75rem" }}>
-            {Object.entries(skills || {}).map(([cat, items], idx) => {
-              const categoryColors = ["#10b981", "#06b6d4", "#6366f1", "#a855f7", "#f59e0b", "#f43f5e"];
-              const categoryIcons: Record<string, string> = {
-                languages: "💻",
-                frontend: "🌐",
-                backend: "🗄️",
-                "ai/ml": "🧠",
-                tools: "🛠️",
-                databases: "⚡",
-              };
-              const accent = categoryColors[idx % categoryColors.length];
-              const icon = categoryIcons[cat.toLowerCase()] || "⚡";
-
-              const filteredItems = (Array.isArray(items) ? items : []).filter((s) =>
-                s.toLowerCase().includes(skillSearch.toLowerCase())
-              );
-
-              if (skillSearch && filteredItems.length === 0) return null;
-
-              return (
-                <Card3D key={cat} maxTilt={10} accentColor={accent} isDark={isDark}>
-                  <div
-                    style={{
-                      background: cardBg,
-                      backdropFilter: "blur(20px)",
-                      border: `1px solid ${accent}33`,
-                      borderRadius: "24px",
-                      padding: "1.75rem",
-                      height: "100%",
-                      display: "flex",
-                      flexDirection: "column",
-                      boxShadow: isDark ? `0 15px 40px rgba(0, 0, 0, 0.6), 0 0 20px ${accent}15` : "0 10px 30px rgba(99, 102, 241, 0.08)",
-                      transition: "border-color 0.3s ease",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.25rem" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                        <span style={{ fontSize: "1.1rem" }}>{icon}</span>
-                        <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: "0.95rem", color: textMain, fontWeight: 800, margin: 0 }}>
-                          {cat}
-                        </p>
-                      </div>
-                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.62rem", color: accent, background: `${accent}18`, border: `1px solid ${accent}33`, padding: "0.15rem 0.5rem", borderRadius: "6px", fontWeight: 700 }}>
-                        {filteredItems.length} skills
-                      </span>
-                    </div>
-
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                      {filteredItems.map((s) => (
-                        <span
-                          key={s}
-                          style={{
-                            fontFamily: "'JetBrains Mono', monospace",
-                            fontSize: "0.72rem",
-                            color: isDark ? "#ffffff" : "#0f172a",
-                            background: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(99, 102, 241, 0.05)",
-                            border: `1px solid ${cardBorder}`,
-                            borderRadius: "8px",
-                            padding: "0.35rem 0.75rem",
-                            transition: "all 0.2s ease",
-                            cursor: "default",
-                          }}
-                          onMouseEnter={(e) => {
-                            e.currentTarget.style.borderColor = accent;
-                            e.currentTarget.style.background = `${accent}22`;
-                            e.currentTarget.style.color = accent;
-                            e.currentTarget.style.transform = "translateY(-2px)";
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.borderColor = cardBorder;
-                            e.currentTarget.style.background = isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(99, 102, 241, 0.05)";
-                            e.currentTarget.style.color = isDark ? "#ffffff" : "#0f172a";
-                            e.currentTarget.style.transform = "translateY(0)";
-                          }}
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </Card3D>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CERTIFICATIONS SECTION (WITH DRIVE LINKS) ── */}
-      <section id="certifications" style={{ padding: "clamp(4.5rem, 8vh, 6rem) clamp(1rem, 4vw, 6rem)", position: "relative", zIndex: 10 }}>
-        <div style={{ maxWidth: 1300, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.25rem" }}>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: "#f59e0b", letterSpacing: "0.2em", fontWeight: 700 }}>
-              05
-            </span>
-            <div style={{ flex: 1, height: "1px", background: "linear-gradient(to right, rgba(245, 158, 11, 0.5), transparent)" }} />
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: textMuted, letterSpacing: "0.16em", textTransform: "uppercase" }}>
-              Verified Certifications & Drive Credentials
-            </span>
-          </div>
-
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "3.5rem", flexWrap: "wrap", gap: "1rem" }}>
-            <div>
-              <h2 style={{ fontFamily: "'Outfit', sans-serif", fontSize: "clamp(2rem, 4vw, 3.6rem)", fontWeight: 800, lineHeight: 1.08, color: textMain, margin: 0 }}>
-                Certifications & <span className="gradient-amber">Credentials</span>
-              </h2>
-              <p style={{ color: textMuted, fontSize: "0.95rem", margin: "0.5rem 0 0 0" }}>
-                Click any certificate to view details or open the official attached Google Drive document directly.
-              </p>
-            </div>
-            <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: "#f59e0b", background: "rgba(245, 158, 11, 0.12)", border: "1px solid rgba(245, 158, 11, 0.3)", padding: "0.35rem 0.85rem", borderRadius: "999px", fontWeight: 600 }}>
-              {(certs || []).length} VERIFIED CREDENTIALS
-            </span>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))", gap: "1.5rem" }}>
-            {(certs || []).map((cert) => (
-              <HoloCard
-                key={cert.id || cert.name}
-                color={cert.color || "#f59e0b"}
-                isDark={isDark}
-                onClick={() => setSelectedCert(cert)}
-                style={{ height: "100%" }}
-              >
-                <div
-                  style={{
-                    background: cardBg,
-                    backdropFilter: "blur(24px)",
-                    border: `1px solid ${cert.color}44`,
-                    borderRadius: "24px",
-                    padding: "1.6rem",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    gap: "1.25rem",
-                    height: "100%",
-                  }}
-                >
-                  <div style={{ display: "flex", alignItems: "flex-start", gap: "1.1rem" }}>
-                    <div
-                      style={{
-                        width: 52,
-                        height: 52,
-                        borderRadius: "16px",
-                        background: `${cert.color}22`,
-                        border: `1.5px solid ${cert.color}66`,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "1.6rem",
-                        flexShrink: 0,
-                        boxShadow: `0 0 15px ${cert.color}33`,
-                      }}
-                    >
-                      {cert.icon}
-                    </div>
-
-                    <div style={{ flex: 1 }}>
-                      <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.65rem", color: cert.color, letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, margin: "0 0 0.25rem 0" }}>
-                        {cert.issuer} · {cert.year}
-                      </p>
-                      <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.05rem", fontWeight: 800, color: textMain, margin: 0, lineHeight: 1.35 }}>
-                        {cert.name}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Drive Badge Bar */}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      borderTop: `1px solid ${cardBorder}`,
-                      paddingTop: "0.85rem",
-                      marginTop: "auto",
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: "0.65rem",
-                        color: cert.credentialUrl ? "#10b981" : textMuted,
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        fontWeight: 600,
-                      }}
-                    >
-                      <span>{cert.credentialUrl ? "✓" : "●"}</span>
-                      {cert.credentialUrl ? "Drive Document Attached" : "Verified Record"}
-                    </span>
-
-                    {cert.credentialUrl && (
-                      <a
-                        href={cert.credentialUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        style={{
-                          fontFamily: "'Outfit', sans-serif",
-                          fontSize: "0.75rem",
-                          fontWeight: 700,
-                          color: "#ffffff",
-                          background: `${cert.color}dd`,
-                          border: `1px solid ${cert.color}66`,
-                          borderRadius: "8px",
-                          padding: "0.35rem 0.8rem",
-                          textDecoration: "none",
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: "4px",
-                          transition: "all 0.2s",
-                          boxShadow: `0 4px 15px ${cert.color}44`,
-                        }}
-                      >
-                        <span>📄</span> View ↗
-                      </a>
-                    )}
-                  </div>
+              {driveId ? (
+                <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900">
+                  <iframe
+                    src={`https://drive.google.com/file/d/${driveId}/preview`}
+                    title={selectedCert.name}
+                    className="h-[420px] sm:h-[480px] w-full border-0"
+                    allow="autoplay"
+                  />
                 </div>
-              </HoloCard>
-            ))}
+              ) : (
+                <p className={`text-xs leading-relaxed ${mutedText}`}>
+                  {selectedCert.credentialUrl
+                    ? "Click below to open the verified certificate in a new tab."
+                    : "Verified credential listed on resume. Attach your Google Drive / Credly certificate link in /admin to enable live preview."}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                {selectedCert.credentialUrl ? (
+                  <a
+                    href={selectedCert.credentialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 px-4 py-2 text-xs font-semibold"
+                  >
+                    Open Full Certificate ↗
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCert(null)}
+                    className={`rounded-xl border px-4 py-2 text-xs font-semibold cursor-pointer ${pillBtn}`}
+                  >
+                    Close
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        );
+      })()}
 
-      {/* ── LIVE COMPETITIVE SECTION ── */}
-      <LiveProfiles isDark={isDark} />
-
-      {/* ── CONTACT SECTION ── */}
-      <ContactSection
-        personalInfo={personalInfo}
-        isDark={isDark}
-        cardBg={cardBg}
-        cardBorder={cardBorder}
-        textMain={textMain}
-        textMuted={textMuted}
+      {/* ── Resume / CV Modal ── */}
+      <ResumeModal
+        isOpen={showResume}
+        onClose={handleCloseResume}
+        onSelectCert={(c) => setSelectedCert(c)}
+        data={{
+          personalInfo,
+          projects,
+          experiences,
+          certs,
+          skills,
+          competitiveStats,
+        }}
       />
 
-      {/* ── FOOTER ── */}
-      <footer style={{ padding: "2rem clamp(1.5rem, 5vw, 6rem) 3.5rem", position: "relative", zIndex: 10 }}>
-        <div style={{ maxWidth: 1300, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem", paddingTop: "2rem", borderTop: `1px solid ${cardBorder}` }}>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.68rem", color: textMuted }}>
-            © {new Date().getFullYear()} {personalInfo.name} · All rights reserved.
-          </span>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.68rem", color: textMuted }}>
-            3D PERSPECTIVE · DARK & LIGHT MODE · MODERN TYPOGRAPHY
-          </span>
-        </div>
-      </footer>
+      {/* ── 3D Avatar Guide Bot (bottom-left, moves per section) ── */}
+      {!showLittleWorld && !showResume && <AvatarGuideBot isDark={isDark} />}
+
+      {/* ── Little World Overhead Room Experience ── */}
+      <LittleWorld
+        isOpen={showLittleWorld}
+        onClose={handleCloseLittleWorld}
+        onOpenResume={() => {
+          handleCloseLittleWorld();
+          handleOpenResume();
+        }}
+        data={{
+          personalInfo,
+          projects,
+          experiences,
+          certs,
+          skills,
+          competitiveStats,
+        }}
+      />
     </div>
   );
 }

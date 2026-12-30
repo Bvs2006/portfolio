@@ -7,6 +7,11 @@ export interface ProjectItem {
   tag: string;
   desc: string;
   details?: string;
+  year?: string;
+  role?: string;
+  problem?: string;
+  architecture?: string;
+  impact?: string;
   stack: string[];
   accent: string;
   img: string;
@@ -24,6 +29,7 @@ export interface CertItem {
   color: string;
   bg: string;
   credentialUrl?: string;
+  imageUrl?: string;
 }
 
 export interface ExperienceItem {
@@ -102,15 +108,15 @@ export interface PersonalInfo {
 
 export const DEFAULT_PERSONAL_INFO: PersonalInfo = {
   name: "Venkata Srujith Bellamkonda",
-  title: "AI & ML Engineer · Full-Stack Developer",
-  tagline: "Building at the intersection of intelligent algorithms and scalable software — specializing in AI/ML, competitive programming, and modern full-stack systems.",
-  bio1: "I'm Srujith — a B.Tech AI & ML student at Aditya University (CGPA 8.87) passionate about machine learning, competitive algorithms, and engineering resilient digital products.",
-  bio2: "678+ competitive programming problems solved across six platforms (364 LeetCode, 208 CodeChef, 58 GFG, 48 HackerRank), supervised ML models with scikit-learn, and full-stack apps in React, Java, C++, and Python.",
-  cgpa: "8.87",
+  title: "AI/ML Engineer & Full-Stack Developer",
+  tagline: "LLM Applications & Web Development — building intelligent AI systems, multi-agent workflows, and scalable full-stack products.",
+  bio1: "I'm Venkata Srujith, a B.Tech AI & Machine Learning student at Aditya University (2024–2028, CGPA 8.36). I design and ship end-to-end LLM applications, human-in-the-loop automation platforms, and full-stack web software.",
+  bio2: "Full Stack Development Intern at Technical Hub Pvt. Ltd., Red Hat Certified System Administrator (RHCSA), GSSoC 2026 open-source contributor, and competitive programmer with 678+ problems solved.",
+  cgpa: "8.36",
   problemsCount: "678",
-  projectsCount: "6",
-  university: "Aditya University, Surampalem",
-  degree: "B.Tech · AI & ML · 2024–Present",
+  projectsCount: "3",
+  university: "Aditya University, Surampalem, Andhra Pradesh",
+  degree: "B.Tech in AI & Machine Learning · 2024–2028",
   class12: "Narayana Jr. College · 95.8%",
   class12Score: "95.8%",
   email: "venkatasrujithb@gmail.com",
@@ -121,28 +127,28 @@ export const DEFAULT_PERSONAL_INFO: PersonalInfo = {
   codeforces: "https://codeforces.com/profile/Bvs2006",
   hackerrank: "https://www.hackerrank.com/profile/srujith7780",
   geeksforgeeks: "https://www.geeksforgeeks.org/user/bvs2006/",
-  resumeUrl: "https://drive.google.com/file/d/1_ExampleResumeLink/view?usp=sharing",
+  resumeUrl: "https://drive.google.com/file/d/1ITMHEsw86COx9uJPtebgvMyxu5ghxxpw/view?usp=sharing",
 };
 
 export const DEFAULT_EXPERIENCES: ExperienceItem[] = [
   {
     id: "exp-1",
     role: "Full Stack Development Intern",
-    company: "Technical Hub Private Limited",
-    location: "Andhra Pradesh, India (On-site)",
-    period: "May 2026 – Jun 2026",
+    company: "Technical Hub Pvt. Ltd.",
+    location: "On-site, Andhra Pradesh",
+    period: "May 2026 – June 2026",
     status: "Completed",
     type: "Internship",
-    accent: "#6366f1",
-    badge: "Certificate",
-    certificateUrl: "https://drive.google.com/file/d/1_TechnicalHubCert/view?usp=sharing",
+    accent: "#111827",
+    badge: "Internship Certificate",
+    certificateUrl: "https://drive.google.com/file/d/1UUJQKefSqmOE-Xf9zrJSkEwsOdq3XU3G/view?usp=drive_link",
     highlights: [
-      "Developed and maintained full-stack web applications using Next.js, TypeScript, and PostgreSQL in a real-time professional environment.",
+      "Developed and maintained full-stack web applications using Next.js, TypeScript, and PostgreSQL.",
       "Collaborated with mentors and senior developers to deliver production-ready features and UI components using Agile workflows.",
-      "Applied Git/GitHub for version control, code reviews, and collaborative software development practices.",
-      "Integrated AI-powered APIs and tools (Claude, Gemini) into web applications to enhance user experience and developer productivity.",
+      "Applied Git/GitHub for version control, code reviews, and collaborative development.",
+      "Integrated AI-powered APIs and tools (Claude, Gemini) to improve user experience and developer productivity.",
     ],
-    skills: ["Next.js", "TypeScript", "PostgreSQL", "Claude API", "Gemini API", "Agile", "Git & GitHub", "REST APIs"],
+    skills: ["Next.js", "TypeScript", "PostgreSQL", "Claude", "Gemini", "Git & GitHub", "Agile"],
   },
 ];
 
@@ -184,76 +190,55 @@ export const DEFAULT_COMPETITIVE_STATS: CompetitiveStats = {
 export const DEFAULT_PROJECTS: ProjectItem[] = [
   {
     id: "proj-1",
-    name: "Movie Sentiment Classifier",
-    tag: "AI / ML · Python",
-    desc: "Logistic Regression & Naive Bayes on 50k IMDb samples with TF-IDF vectorization, 88%+ accuracy, full NLTK preprocessing pipeline.",
-    details: "Built end-to-end sentiment classification using Natural Language Processing. Tokenized text, removed stop words, performed lemmatization, and generated TF-IDF matrices to benchmark Naive Bayes, Logistic Regression, and SVM classifiers.",
-    stack: ["Python", "scikit-learn", "NLTK", "TF-IDF", "NumPy"],
+    name: "TORUS AI",
+    tag: "AI Platform · 2026",
+    year: "2026",
+    role: "Team Lead (6-member team)",
+    desc: "AI-Powered Project Planning Platform turning a user's idea into complete project architecture, tech stack recommendations, and step-by-step build guidance.",
+    details: "Built an end-to-end AI platform that turns a user's idea into a complete project architecture, technology stack recommendations, and step-by-step development guidance with AI-generated prompts. Integrated SearXNG for real-time research and deployed on Vercel with a Supabase backend. Led a 6-member team and shipped a live product during a 7-day hackathon (Project Space 2026).",
+    problem: "Developers and students spend hours piecing together architectures, choosing compatible tech stacks, and writing initial build prompts before writing a single line of code.",
+    architecture: "Combined Groq & Gemini APIs for fast structured reasoning with SearXNG real-time web research, backed by Supabase persistence and deployed on Vercel.",
+    impact: "Shipped a live production app in 7 days across 160+ competing teams (900+ students) at Technical Hub Project Space 2026, cutting early-stage project planning time.",
+    stack: ["Groq", "Gemini API", "SearXNG", "Supabase", "Vercel"],
     accent: "#6366f1",
-    img: "https://images.unsplash.com/photo-1674027444485-cec3da58eef4?w=600&h=340&fit=crop&auto=format",
-    alt: "Neural network abstract visualization",
-    githubUrl: "https://github.com/Bvs2006/movie-sentiment-classifier",
+    img: "/projects/torus-ai.jpg",
+    alt: "TORUS AI live web application screenshot",
+    demoUrl: "https://torusai.vercel.app",
+    githubUrl: "https://github.com/Bvs2006/TorusAi",
   },
   {
     id: "proj-2",
-    name: "NoteWise",
-    tag: "Full Stack · React",
-    desc: "Teacher-student collaboration platform with role-based access control and real-time Firebase features. 35% engagement increase.",
-    details: "Interactive classroom and study management portal featuring live notes sharing, assignment submissions, RBAC security rules, and real-time Firestore database synchronization.",
-    stack: ["React", "Firebase", "Firestore", "RBAC", "Tailwind CSS"],
-    accent: "#06b6d4",
-    img: "https://images.unsplash.com/photo-1551721434-8b94ddff0e6d?w=600&h=340&fit=crop&auto=format",
-    alt: "Person using notes app",
-    demoUrl: "https://notewise.demo.app",
-    githubUrl: "https://github.com/Bvs2006/notewise",
+    name: "WhistleCode",
+    tag: "AI Automation · 2026",
+    year: "2026",
+    role: "Creator & Full-Stack Architect",
+    desc: "Human-in-the-Loop AI Automation Platform turning demonstrations or prompts into editable, structured workflows with domain whitelisting and HMAC-signed approvals.",
+    details: "Built a privacy-first automation platform that turns demonstrations or prompts into editable, structured workflows. Enforced domain whitelisting, risk assessment, and HMAC-signed plan approval before execution, with a step-by-step state machine supporting pause, confirmation, and safe-stop controls.",
+    problem: "Autonomous browser agents often execute unverified actions on arbitrary sites, creating security risks and brittle, opaque automation runs.",
+    architecture: "React 19 + TypeScript UI paired with a FastAPI & Playwright backend, SQLite state, multi-provider LLM support (Gemini, Groq, Ollama), domain whitelisting, and HMAC-signed plan approval before execution.",
+    impact: "Delivered a deterministic, inspectable state machine with pause, confirmation, and safe-stop controls for privacy-first workflow automation.",
+    stack: ["React 19", "TypeScript", "FastAPI", "Playwright", "SQLite", "Gemini", "Groq", "Ollama"],
+    accent: "#ea580c",
+    img: "/projects/whistlecode.jpg",
+    alt: "WhistleCode human-in-the-loop AI automation platform screenshot",
+    githubUrl: "https://github.com/Bvs2006/Whistlecode",
   },
   {
     id: "proj-3",
-    name: "Emporium",
-    tag: "Full Stack · React",
-    desc: "Multi-vendor e-commerce with Admin / Vendor / Customer roles, REST APIs, and MongoDB backend.",
-    details: "Complete e-commerce platform with product catalogs, shopping cart, vendor management dashboard, inventory tracking, and payment processing flow.",
-    stack: ["React", "Node.js", "Express", "MongoDB", "REST API"],
-    accent: "#f43f5e",
-    img: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=600&h=340&fit=crop&auto=format",
-    alt: "Online shopping with laptop",
-    githubUrl: "https://github.com/Bvs2006/emporium-ecommerce",
-  },
-  {
-    id: "proj-4",
-    name: "Mini GameHub",
-    tag: "Systems · C++",
-    desc: "Console game suite — Tic-Tac-Toe, Minesweeper, Sliding Puzzle, Match-3 — from scratch with clean game-loop architecture.",
-    details: "High-performance modular console games engineered in modern C++ with object-oriented abstractions, state machines, and algorithmic solvers for AI opponents.",
-    stack: ["C++", "OOP", "Game Logic", "Algorithms"],
-    accent: "#f59e0b",
-    img: "https://images.unsplash.com/photo-1498736297812-3a08021f206f?w=600&h=340&fit=crop&auto=format",
-    alt: "Retro arcade cabinets",
-    githubUrl: "https://github.com/Bvs2006/mini-gamehub",
-  },
-  {
-    id: "proj-5",
-    name: "Resume Builder GUI",
-    tag: "Desktop · Java",
-    desc: "GUI resume generator with Java Swing, OOP principles and Collections Framework for dynamic section management.",
-    details: "Desktop application allowing users to input career details, select formatted templates, preview resume layouts, and export cleanly formatted documents.",
-    stack: ["Java", "Swing", "OOP", "Collections API"],
-    accent: "#10b981",
-    img: "https://images.unsplash.com/photo-1698047681432-006d2449c631?w=600&h=340&fit=crop&auto=format",
-    alt: "Professional reviewing a resume",
-    githubUrl: "https://github.com/Bvs2006/resume-builder-java",
-  },
-  {
-    id: "proj-6",
-    name: "Swing MySQL CRUD App",
-    tag: "Desktop · Java",
-    desc: "Full-featured desktop app with JDBC integration supporting complete CRUD operations against a MySQL database.",
-    details: "Enterprise-grade client-side management interface with prepared statements, SQL transaction handling, connection pooling, and table data binding.",
-    stack: ["Java", "MySQL", "JDBC", "SQL"],
-    accent: "#8b5cf6",
-    img: "https://images.unsplash.com/photo-1639066648921-82d4500abf1a?w=600&h=340&fit=crop&auto=format",
-    alt: "Server room",
-    githubUrl: "https://github.com/Bvs2006/swing-mysql-crud",
+    name: "MarketPilot AI",
+    tag: "Multi-Agent · 2026",
+    year: "2026",
+    role: "AI Agent Engineer",
+    desc: "Telegram Business Operations Agent powered by a LangGraph supervisor routing requests to 10 specialist nodes across inventory, pricing, and marketing.",
+    details: "Built a LangGraph supervisor that routes requests to 10 specialist nodes including inventory, pricing, and marketing. Supported English, Telugu, and Hindi with confirmation prompts before destructive actions.",
+    problem: "Small business operators need instant inventory, pricing, and marketing assistance inside familiar chat apps across regional languages without risking accidental data changes.",
+    architecture: "Python + LangGraph supervisor orchestrating 10 specialist nodes over FastAPI, SQLAlchemy, SQLite, Groq inference, and Telegram Bot API with safety confirmation prompts.",
+    impact: "Enabled multilingual business operations in English, Telugu, and Hindi with guardrails before destructive database mutations.",
+    stack: ["Python", "LangGraph", "Groq", "FastAPI", "SQLAlchemy", "SQLite", "Telegram Bot API"],
+    accent: "#0d9488",
+    img: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=800&h=520&fit=crop&auto=format",
+    alt: "MarketPilot AI Telegram multi-agent system",
+    githubUrl: "https://github.com/Bvs2006/Markpilot_Agent",
   },
 ];
 
@@ -262,81 +247,74 @@ export const DEFAULT_CERTS: CertItem[] = [
     id: "cert-1",
     name: "Red Hat Certified System Administrator (RHCSA)",
     issuer: "Red Hat",
-    year: "2024",
+    year: "2025",
     icon: "🎓",
     color: "#ef4444",
-    bg: "rgba(239, 68, 68, 0.12)",
-    credentialUrl: "https://drive.google.com/file/d/1_RedHatCert/view?usp=sharing",
+    bg: "rgba(239, 68, 68, 0.1)",
+    credentialUrl: "https://drive.google.com/file/d/152ho30DtqUs98QjWnENezQXwGLuqpasi/view?usp=drive_link",
+    imageUrl: "/certificates/rhcsa.png",
   },
   {
     id: "cert-2",
+    name: "AI Agents Fundamentals",
+    issuer: "Hugging Face",
+    year: "2026",
+    icon: "🤖",
+    color: "#f59e0b",
+    bg: "rgba(245, 158, 11, 0.1)",
+    credentialUrl: "https://drive.google.com/file/d/1yuL3hh9dKnhxxR4HOxb7Ggz7Js1YjsKL/view?usp=sharing",
+    imageUrl: "/certificates/ai-agents.png",
+  },
+  {
+    id: "cert-3",
+    name: "Claude Code & AI Development Workflow Certifications",
+    issuer: "Anthropic / Technical Hub",
+    year: "2026",
+    icon: "⚡",
+    color: "#ea580c",
+    bg: "rgba(234, 88, 12, 0.1)",
+  },
+  {
+    id: "cert-4",
+    name: "Cambridge English Empower B2 Level",
+    issuer: "Cambridge Assessment",
+    year: "2025",
+    icon: "🌐",
+    color: "#2563eb",
+    bg: "rgba(37, 99, 235, 0.1)",
+    credentialUrl: "https://drive.google.com/file/d/16K4DKXfQj0-xoy5y1exJv6nS0BeL6Qgt/view?usp=drive_link",
+    imageUrl: "/certificates/cambridge.png",
+  },
+  {
+    id: "cert-5",
+    name: "Power Platform Fundamentals",
+    issuer: "Microsoft",
+    year: "2024",
+    icon: "🧩",
+    color: "#7c3aed",
+    bg: "rgba(124, 58, 237, 0.1)",
+    credentialUrl: "https://drive.google.com/file/d/1cidJuev96rSaAjZrLq7DWusSxM5spchy/view?usp=drive_link",
+    imageUrl: "/certificates/power-platform.png",
+  },
+  {
+    id: "cert-6",
     name: "Microsoft Office Specialist: Excel 2019 Associate",
     issuer: "Microsoft",
     year: "2024",
     icon: "📊",
     color: "#0284c7",
-    bg: "rgba(2, 132, 199, 0.12)",
-    credentialUrl: "https://drive.google.com/file/d/1_MOSExcelCert/view?usp=sharing",
-  },
-  {
-    id: "cert-3",
-    name: "Microsoft Certified: Power Platform Fundamentals",
-    issuer: "Microsoft",
-    year: "2024",
-    icon: "⚡",
-    color: "#9333ea",
-    bg: "rgba(147, 51, 234, 0.12)",
-    credentialUrl: "https://drive.google.com/file/d/1_PowerPlatformCert/view?usp=sharing",
-  },
-  {
-    id: "cert-4",
-    name: "SQL (Basic) Certificate",
-    issuer: "HackerRank",
-    year: "2023",
-    icon: "🗄️",
-    color: "#10b981",
-    bg: "rgba(16, 185, 129, 0.12)",
-    credentialUrl: "https://www.hackerrank.com/certificates",
-  },
-  {
-    id: "cert-5",
-    name: "Problem Solving (Basic) Certificate",
-    issuer: "HackerRank",
-    year: "2023",
-    icon: "🧩",
-    color: "#10b981",
-    bg: "rgba(16, 185, 129, 0.12)",
-    credentialUrl: "https://www.hackerrank.com/certificates",
-  },
-  {
-    id: "cert-6",
-    name: "C Essentials Programming",
-    issuer: "Cisco Networking Academy",
-    year: "2023",
-    icon: "🔷",
-    color: "#3b82f6",
-    bg: "rgba(59, 130, 246, 0.12)",
-    credentialUrl: "https://drive.google.com/file/d/1_CiscoCCert/view?usp=sharing",
-  },
-  {
-    id: "cert-7",
-    name: "C++ Essentials Programming",
-    issuer: "Cisco Networking Academy",
-    year: "2023",
-    icon: "🔶",
-    color: "#f59e0b",
-    bg: "rgba(245, 158, 11, 0.12)",
-    credentialUrl: "https://drive.google.com/file/d/1_CiscoCppCert/view?usp=sharing",
+    bg: "rgba(2, 132, 199, 0.1)",
+    credentialUrl: "https://drive.google.com/file/d/17jVhh2krvYE3NRebFWsJkAQVo_4AS77M/view?usp=drive_link",
+    imageUrl: "/certificates/excel.png",
   },
 ];
 
 export const DEFAULT_SKILLS: Record<string, string[]> = {
-  Languages: ["C++ (OOP & STL)", "Java", "Python", "SQL", "TypeScript", "JavaScript"],
-  Frontend: ["React.js", "Next.js", "Tailwind CSS", "HTML5", "CSS3", "Vite"],
-  Databases: ["PostgreSQL", "MongoDB", "MySQL", "Oracle SQL", "Firebase Firestore"],
-  "AI / ML": ["scikit-learn", "Claude API", "Gemini API", "NLTK", "TF-IDF", "NumPy", "Pandas"],
-  Tools: ["Git & GitHub", "MS Excel", "Java Swing", "JDBC", "REST APIs", "VS Code"],
-  "CS Core": ["DSA", "Algorithms", "OOP", "OS Concepts", "System Design Basics"],
+  Languages: ["C++", "Java", "Python", "JavaScript", "TypeScript"],
+  Web: ["React", "Next.js", "Tailwind CSS", "FastAPI", "REST APIs"],
+  Databases: ["MySQL", "MongoDB", "PostgreSQL", "SQLite", "Supabase"],
+  AI: ["LLM API Integration", "Prompt Engineering", "LangGraph", "Gemini API", "Groq", "Ollama"],
+  Tools: ["Git", "GitHub", "Linux", "Vercel", "Playwright", "SQLAlchemy"],
 };
 
 export const STORAGE_KEYS = {
@@ -359,7 +337,7 @@ export interface PortfolioState {
 
 function readLocal<T>(key: string, fallback: T): T {
   try {
-    const saved = localStorage.getItem(`portfolio_${key}_v5`);
+    const saved = localStorage.getItem(`portfolio_${key}_v14`);
     if (!saved) return fallback;
     const parsed = JSON.parse(saved);
     if (typeof fallback === "object" && fallback !== null && !Array.isArray(fallback)) {
@@ -376,13 +354,13 @@ function readLocal<T>(key: string, fallback: T): T {
 
 function writeLocal<T>(key: string, val: T): void {
   try {
-    localStorage.setItem(`portfolio_${key}_v5`, JSON.stringify(val));
+    localStorage.setItem(`portfolio_${key}_v14`, JSON.stringify(val));
   } catch {
     // ignore
   }
 }
 
-const DIRTY_STORAGE_KEY = "portfolio_dirty_keys_v5";
+const DIRTY_STORAGE_KEY = "portfolio_dirty_keys_v14";
 
 function getDirtyKeys(): Set<string> {
   try {

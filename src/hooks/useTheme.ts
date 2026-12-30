@@ -5,17 +5,17 @@ export type ThemeMode = "dark" | "light";
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
-      const saved = localStorage.getItem("portfolio_theme");
+      const saved = localStorage.getItem("portfolio_theme_v2");
       if (saved === "light" || saved === "dark") return saved;
-      return "dark";
+      return "light";
     } catch {
-      return "dark";
+      return "light";
     }
   });
 
   useEffect(() => {
     try {
-      localStorage.setItem("portfolio_theme", theme);
+      localStorage.setItem("portfolio_theme_v2", theme);
       if (theme === "dark") {
         document.documentElement.classList.add("dark");
         document.documentElement.classList.remove("light");

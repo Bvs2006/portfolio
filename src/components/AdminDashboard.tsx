@@ -41,6 +41,10 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
   const [projAlt, setProjAlt] = useState("");
   const [projDemo, setProjDemo] = useState("");
   const [projGithub, setProjGithub] = useState("");
+  const [projRole, setProjRole] = useState("");
+  const [projProblem, setProjProblem] = useState("");
+  const [projArchitecture, setProjArchitecture] = useState("");
+  const [projImpact, setProjImpact] = useState("");
 
   // Cert form state
   const [editingCertId, setEditingCertId] = useState<string | null>(null);
@@ -51,6 +55,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
   const [certColor, setCertColor] = useState("#6366f1");
   const [certBg, setCertBg] = useState("rgba(99, 102, 241, 0.12)");
   const [certUrl, setCertUrl] = useState("");
+  const [certImageUrl, setCertImageUrl] = useState("");
 
   // Competitive Stats form state
   const [lcSolved, setLcSolved] = useState(store.competitiveStats.leetcode.solved);
@@ -117,6 +122,10 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
         alt: projAlt || projName,
         demoUrl: projDemo,
         githubUrl: projGithub,
+        role: projRole.trim() || undefined,
+        problem: projProblem.trim() || undefined,
+        architecture: projArchitecture.trim() || undefined,
+        impact: projImpact.trim() || undefined,
       });
       showNotice(`Updated project "${projName}"`);
       setEditingProjId(null);
@@ -132,6 +141,10 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
         alt: projAlt || projName,
         demoUrl: projDemo,
         githubUrl: projGithub,
+        role: projRole.trim() || undefined,
+        problem: projProblem.trim() || undefined,
+        architecture: projArchitecture.trim() || undefined,
+        impact: projImpact.trim() || undefined,
       });
       showNotice(`Added new project "${projName}"`);
     }
@@ -145,6 +158,10 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
     setProjAlt("");
     setProjDemo("");
     setProjGithub("");
+    setProjRole("");
+    setProjProblem("");
+    setProjArchitecture("");
+    setProjImpact("");
   };
 
   const handleEditProject = (p: ProjectItem) => {
@@ -159,6 +176,10 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
     setProjAlt(p.alt);
     setProjDemo(p.demoUrl || "");
     setProjGithub(p.githubUrl || "");
+    setProjRole(p.role || "");
+    setProjProblem(p.problem || "");
+    setProjArchitecture(p.architecture || "");
+    setProjImpact(p.impact || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -176,6 +197,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
         color: certColor,
         bg: certBg || `${certColor}1f`,
         credentialUrl: certUrl.trim(),
+        imageUrl: certImageUrl.trim() || undefined,
       });
       showNotice(`Updated certification "${certName}" with Drive link`);
       setEditingCertId(null);
@@ -188,6 +210,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
         color: certColor,
         bg: certBg || `${certColor}1f`,
         credentialUrl: certUrl.trim(),
+        imageUrl: certImageUrl.trim() || undefined,
       });
       showNotice(`Added certification "${certName}"`);
     }
@@ -196,6 +219,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
     setCertIssuer("");
     setCertYear("2024");
     setCertUrl("");
+    setCertImageUrl("");
   };
 
   const handleEditCert = (c: CertItem) => {
@@ -207,6 +231,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
     setCertColor(c.color);
     setCertBg(c.bg);
     setCertUrl(c.credentialUrl || "");
+    setCertImageUrl(c.imageUrl || "");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -430,7 +455,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
               fontFamily: "'JetBrains Mono', monospace",
               fontSize: "0.75rem",
               letterSpacing: "0.06em",
-              background: "linear-gradient(135deg, #6366f1 0%, #06b6d4 100%)",
+              background: "#f95738",
               color: "#ffffff",
               border: "none",
               borderRadius: "10px",
@@ -441,7 +466,7 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
               alignItems: "center",
               gap: "0.5rem",
               fontWeight: 700,
-              boxShadow: "0 4px 15px rgba(99, 102, 241, 0.4)",
+              boxShadow: "0 4px 15px rgba(249, 87, 56, 0.35)",
             }}
           >
             <span>←</span> Return to Live Portfolio
@@ -1163,6 +1188,19 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
 
                 <div>
                   <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "'JetBrains Mono', monospace", color: "#a1a1aa", marginBottom: "0.3rem", fontWeight: 600 }}>
+                    Certificate Image Path (e.g. /certificates/rhcsa.png)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="/certificates/rhcsa.png"
+                    value={certImageUrl}
+                    onChange={(e) => setCertImageUrl(e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "'JetBrains Mono', monospace", color: "#a1a1aa", marginBottom: "0.3rem", fontWeight: 600 }}>
                     Badge Icon
                   </label>
                   <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
@@ -1454,6 +1492,58 @@ export default function AdminDashboard({ onExit }: { onExit: () => void }) {
                       style={inputStyle}
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "'JetBrains Mono', monospace", color: "#a1a1aa", marginBottom: "0.3rem", fontWeight: 600 }}>
+                    Role / Ownership
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Team Lead (6-member team)"
+                    value={projRole}
+                    onChange={(e) => setProjRole(e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "'JetBrains Mono', monospace", color: "#a1a1aa", marginBottom: "0.3rem", fontWeight: 600 }}>
+                    Problem &amp; Constraints
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="What problem did this project solve?"
+                    value={projProblem}
+                    onChange={(e) => setProjProblem(e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "'JetBrains Mono', monospace", color: "#a1a1aa", marginBottom: "0.3rem", fontWeight: 600 }}>
+                    Architecture &amp; Decisions
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="How is the system architected?"
+                    value={projArchitecture}
+                    onChange={(e) => setProjArchitecture(e.target.value)}
+                    style={inputStyle}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: "block", fontSize: "0.72rem", fontFamily: "'JetBrains Mono', monospace", color: "#a1a1aa", marginBottom: "0.3rem", fontWeight: 600 }}>
+                    Impact
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="Measured results or key outcome"
+                    value={projImpact}
+                    onChange={(e) => setProjImpact(e.target.value)}
+                    style={inputStyle}
+                  />
                 </div>
 
                 <div>

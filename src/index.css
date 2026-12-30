@@ -1,11 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Syne:wght@700;800&family=Young+Serif&family=Figtree:wght@400;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=WDXL+Lubrifont+TC&family=JetBrains+Mono:wght@400;500;600;700;800&family=Young+Serif&family=Figtree:wght@400;600&display=swap');
 @import 'tailwindcss';
 
 :root {
   /* Typography Tokens */
-  --font-display: 'Syne', 'Outfit', sans-serif;
-  --font-heading: 'Outfit', sans-serif;
+  --font-display: 'WDXL Lubrifont TC', 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'WDXL Lubrifont TC', 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Cormorant Garamond', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Dark Theme Tokens (Default) */
@@ -54,6 +55,18 @@ html, body, #root {
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-lubri {
+  font-family: var(--font-display);
 }
 
 * {

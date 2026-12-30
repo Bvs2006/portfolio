@@ -548,7 +548,10 @@ function initCloudSync() {
       if (dirtyKeys.has(STORAGE_KEYS.PERSONAL)) {
         pushDirty(STORAGE_KEYS.PERSONAL, globalState.personalInfo);
       } else if (cloudPersonal.ok && cloudPersonal.data) {
-        updated.personalInfo = { ...DEFAULT_PERSONAL_INFO, ...cloudPersonal.data };
+        const merged = { ...DEFAULT_PERSONAL_INFO, ...cloudPersonal.data };
+        if (merged.cgpa === "8.87") merged.cgpa = "8.36";
+        if (merged.bio1?.includes("8.87")) merged.bio1 = merged.bio1.replace(/8\.87/g, "8.36");
+        updated.personalInfo = merged;
         writeLocal(STORAGE_KEYS.PERSONAL, updated.personalInfo);
       }
 

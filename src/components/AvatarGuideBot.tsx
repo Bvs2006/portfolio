@@ -42,7 +42,9 @@ const SECTION_GUIDES: SectionGuide[] = [
 
 export default function AvatarGuideBot({ isDark }: { isDark: boolean }) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [bubbleOpen, setBubbleOpen] = useState(true);
+  const [bubbleOpen, setBubbleOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 640 : true
+  );
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const lastSpokenIdx = useRef<number>(-1);
@@ -168,7 +170,7 @@ export default function AvatarGuideBot({ isDark }: { isDark: boolean }) {
 
   return (
     <div
-      className="fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 flex items-end gap-2.5 pointer-events-none select-none transition-transform duration-500 ease-out"
+      className="fixed bottom-2.5 left-2.5 sm:bottom-5 sm:left-5 z-40 max-w-[calc(100vw-20px)] flex items-end gap-2 sm:gap-2.5 pointer-events-none select-none transition-transform duration-500 ease-out"
       style={{
         transform: `translate3d(0, ${current.offsetY}px, 0)`,
       }}
@@ -184,7 +186,7 @@ export default function AvatarGuideBot({ isDark }: { isDark: boolean }) {
         <img
           src="/srujith-bot.png"
           alt="Srujith 3D Guide Bot"
-          className={`h-24 w-24 sm:h-32 sm:w-32 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105 ${
+          className={`h-16 w-16 sm:h-28 sm:w-28 object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105 ${
             isSpeaking ? "animate-pulse" : ""
           }`}
         />
@@ -193,7 +195,7 @@ export default function AvatarGuideBot({ isDark }: { isDark: boolean }) {
       {/* Section-Aware Speech Bubble */}
       {bubbleOpen && (
         <div
-          className={`pointer-events-auto mb-5 max-w-[235px] sm:max-w-[265px] rounded-2xl border p-3.5 shadow-xl transition-all duration-300 ${
+          className={`pointer-events-auto mb-2 sm:mb-5 max-w-[215px] sm:max-w-[265px] rounded-2xl border p-2.5 sm:p-3.5 shadow-xl transition-all duration-300 ${
             isDark
               ? "border-zinc-800 bg-[#111113]/95 text-zinc-100 backdrop-blur-md"
               : "border-zinc-300 bg-white/95 text-zinc-900 backdrop-blur-md"

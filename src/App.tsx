@@ -175,18 +175,49 @@ export default function App() {
             : "bg-[#f4f4f5]/90 border-zinc-200/70"
         }`}
       >
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className={`rounded-lg border px-3.5 py-2 text-xs font-medium tracking-wider uppercase cursor-pointer transition ${pillBtn}`}
-          >
-            {personalInfo.name.split(" ").slice(0, 2).join(" ")} / AI &amp; FULL-STACK
-          </button>
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-3">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className={`rounded-lg border px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-medium tracking-wider uppercase cursor-pointer transition truncate ${pillBtn}`}
+            >
+              {personalInfo.name.split(" ").slice(0, 2).join(" ")} / AI &amp; FULL-STACK
+            </button>
 
-          <nav className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:hidden">
+              <button
+                type="button"
+                onClick={handleOpenLittleWorld}
+                className="rounded-lg border border-orange-400/60 bg-orange-500 px-2.5 py-1.5 text-[10px] font-semibold tracking-wider uppercase text-white"
+              >
+                WORLD
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenResume}
+                className={`rounded-lg border px-2.5 py-1.5 text-[10px] font-semibold tracking-wider uppercase ${
+                  isDark
+                    ? "border-zinc-100 bg-zinc-100 text-zinc-950"
+                    : "border-zinc-900 bg-zinc-900 text-white"
+                }`}
+              >
+                CV
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle theme"
+                className={`rounded-lg border px-2.5 py-1.5 text-[10px] font-medium ${pillBtn}`}
+              >
+                {isDark ? "Light" : "Dark"}
+              </button>
+            </div>
+          </div>
+
+          <nav className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
             {[
-              { label: "PORTFOLIO", id: "work" },
+              { label: "PROJECTS", id: "work" },
               { label: "CERTIFICATES", id: "certificates" },
               { label: "ABOUT", id: "about" },
               { label: "CONTACT", id: "contact" },
@@ -195,7 +226,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => scrollTo(item.id)}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-medium tracking-wider uppercase cursor-pointer transition ${pillBtn}`}
+                className={`shrink-0 rounded-lg border px-3 py-1.5 sm:px-3.5 sm:py-2 text-[10px] sm:text-xs font-medium tracking-wider uppercase cursor-pointer transition ${pillBtn}`}
               >
                 {item.label}
               </button>
@@ -204,7 +235,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleOpenLittleWorld}
-              className="rounded-lg border border-orange-400/60 bg-orange-500 px-3.5 py-2 text-xs font-semibold tracking-wider uppercase text-white hover:bg-orange-600 transition cursor-pointer"
+              className="hidden sm:inline-flex shrink-0 rounded-lg border border-orange-400/60 bg-orange-500 px-3.5 py-2 text-xs font-semibold tracking-wider uppercase text-white hover:bg-orange-600 transition cursor-pointer"
             >
               LITTLE WORLD
             </button>
@@ -212,7 +243,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleOpenResume}
-              className={`rounded-lg border px-3.5 py-2 text-xs font-semibold tracking-wider uppercase cursor-pointer transition ${
+              className={`hidden sm:inline-flex shrink-0 rounded-lg border px-3.5 py-2 text-xs font-semibold tracking-wider uppercase cursor-pointer transition ${
                 isDark
                   ? "border-zinc-100 bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
                   : "border-zinc-900 bg-zinc-900 text-white hover:bg-zinc-800"
@@ -226,7 +257,7 @@ export default function App() {
               onClick={toggleTheme}
               aria-label="Toggle theme"
               title={isDark ? "Switch to minimalist light mode" : "Switch to minimalist dark mode"}
-              className={`rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition ${pillBtn}`}
+              className={`hidden sm:inline-flex shrink-0 rounded-lg border px-3 py-2 text-xs font-medium cursor-pointer transition ${pillBtn}`}
             >
               {isDark ? "Light" : "Dark"}
             </button>
@@ -322,7 +353,7 @@ export default function App() {
                 </div>
 
                 <div>
-                  <h2 className="text-lg font-semibold leading-snug tracking-tight">
+                  <h2 className="font-editorial text-xl sm:text-2xl font-semibold leading-snug tracking-tight">
                     Engineering AI agents &amp; full-stack software that ship.
                   </h2>
                   <p className={`mt-1.5 text-xs sm:text-[13px] leading-relaxed ${isDark ? "text-zinc-300" : "text-zinc-700"}`}>
@@ -391,16 +422,16 @@ export default function App() {
                   CGPA {personalInfo.cgpa}
                 </span>
               </div>
-              <div className="my-3.5 grid grid-cols-2 gap-3">
+                <div className="my-3.5 grid grid-cols-2 gap-3 font-mono">
                 <div className={`rounded-xl border p-3 ${cardBg}`}>
-                  <div className="text-2xl font-semibold tracking-tight">
+                  <div className="text-2xl font-bold tracking-tight">
                     {competitiveStats.totalSolved}+
                   </div>
-                  <div className={`text-xs mt-0.5 ${mutedText}`}>DSA Problems Solved</div>
+                  <div className={`text-[11px] font-sans mt-0.5 ${mutedText}`}>DSA Problems Solved</div>
                 </div>
                 <div className={`rounded-xl border p-3 ${cardBg}`}>
-                  <div className="text-2xl font-semibold tracking-tight">160+</div>
-                  <div className={`text-xs mt-0.5 ${mutedText}`}>Teams @ Project Space</div>
+                  <div className="text-2xl font-bold tracking-tight">160+</div>
+                  <div className={`text-[11px] font-sans mt-0.5 ${mutedText}`}>Teams @ Project Space</div>
                 </div>
               </div>
               <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${mutedText}`}>
@@ -472,7 +503,7 @@ export default function App() {
             </div>
 
             {/* Experience / Highlight Card */}
-            <div className={`rounded-2xl border p-5 flex-1 flex flex-col justify-between ${cardBg}`}>
+            <div className={`rounded-2xl border p-5 flex-1 flex flex-col justify-between gap-3 ${cardBg}`}>
               <div className="flex items-center justify-between">
                 <span className={`text-xs font-medium uppercase tracking-wider ${mutedText}`}>
                   Latest Experience
@@ -481,13 +512,27 @@ export default function App() {
                   2026
                 </span>
               </div>
+              {experiences[0]?.certificateUrl && (
+                <a
+                  href={experiences[0].certificateUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block overflow-hidden rounded-xl bg-white"
+                >
+                  <img
+                    src="/certificates/internship-banner.png"
+                    alt="Technical Hub Certificate of Internship"
+                    className="w-full h-32 object-cover object-center transition duration-300 group-hover:scale-[1.02]"
+                  />
+                </a>
+              )}
               {experiences[0] && (
-                <div className="mt-2.5">
+                <div>
                   <div className="text-base font-semibold">{experiences[0].role}</div>
                   <div className={`text-xs mt-0.5 ${mutedText}`}>
                     {experiences[0].company} · {experiences[0].period}
                   </div>
-                  <p className={`text-xs mt-2.5 leading-relaxed ${mutedText}`}>
+                  <p className={`text-xs mt-2 leading-relaxed ${mutedText}`}>
                     {experiences[0].highlights[0]}
                   </p>
                   {experiences[0].certificateUrl && (
@@ -495,7 +540,7 @@ export default function App() {
                       href={experiences[0].certificateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 mt-2.5 text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline"
+                      className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-orange-600 dark:text-orange-400 hover:underline"
                     >
                       Internship Certificate ↗
                     </a>
@@ -592,7 +637,7 @@ export default function App() {
         <div className="mx-auto max-w-[1240px] space-y-5">
           <div className="flex items-center justify-between">
             <span className="inline-block rounded-lg border border-white/35 bg-black/15 px-3 py-1.5 text-xs font-medium uppercase tracking-wider text-white">
-              Selected Work
+              Projects
             </span>
             {projects.length > 3 && (
               <button
@@ -681,13 +726,13 @@ export default function App() {
 
                   {/* Right Visual Preview Column (Full-Bleed Single Showcase) */}
                   <div
-                    className="lg:col-span-8 rounded-2xl border border-zinc-300/60 dark:border-zinc-800 flex items-stretch justify-center overflow-hidden min-h-[320px]"
+                    className="lg:col-span-8 rounded-2xl border border-zinc-300/60 dark:border-zinc-800 flex items-stretch justify-center overflow-hidden min-h-[220px] sm:min-h-[320px]"
                     style={{
                       backgroundColor: isDark ? "#18181b" : backdrop,
                     }}
                   >
                     {project.id === "proj-3" || project.name.toLowerCase().includes("marketpilot") ? (
-                      <div className="w-full h-full p-4 sm:p-6 flex items-center">
+                      <div className="w-full h-full p-3 sm:p-6 flex items-center">
                         <div className="w-full shadow-xl rounded-xl overflow-hidden">
                           <MarketPilotDemo isDark={isDark} />
                         </div>
@@ -696,7 +741,7 @@ export default function App() {
                       <img
                         src={project.img}
                         alt={project.alt}
-                        className="w-full h-full min-h-[320px] object-cover object-top"
+                        className="w-full h-56 sm:h-full sm:min-h-[320px] object-cover object-top"
                       />
                     )}
                   </div>
@@ -850,7 +895,7 @@ export default function App() {
                 >
                   Education
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-medium leading-tight mb-3">
+                <h2 className="font-editorial text-2xl sm:text-3xl font-semibold leading-tight mb-3">
                   {personalInfo.university}
                 </h2>
                 <p className={`text-sm font-semibold ${isDark ? "text-orange-400" : "text-orange-600"}`}>
@@ -959,11 +1004,11 @@ export default function App() {
                     >
                       {group}
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-2">
                       {items.map((item) => (
                         <div
                           key={item}
-                          className={`flex min-w-[78px] flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-center transition ${
+                          className={`flex sm:min-w-[78px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 sm:px-3 py-2.5 text-center transition ${
                             isDark
                               ? "border-zinc-800 bg-[#1b1b1f] text-zinc-100 hover:border-orange-500/40"
                               : "border-orange-200 bg-white text-zinc-900 shadow-2xs"
@@ -1036,9 +1081,15 @@ export default function App() {
       </section>
 
       {/* 4. MINIMALIST FOOTER */}
-      <footer id="contact" className="relative z-10 mx-auto max-w-[1240px] px-4 py-10 sm:px-6 space-y-5">
+      <footer
+        id="contact"
+        className={`relative z-10 w-full py-12 px-4 sm:px-6 ${
+          isDark ? "bg-[#e8502c]" : ""
+        }`}
+      >
+        <div className="mx-auto max-w-[1240px] space-y-5">
         <div className={`rounded-2xl border p-6 sm:p-8 ${cardBg}`}>
-          <h2 className="text-2xl sm:text-4xl font-normal tracking-tight">
+          <h2 className="font-editorial text-3xl sm:text-5xl font-semibold tracking-tight">
             Let&apos;s Create Something Exceptional Together
           </h2>
         </div>
@@ -1056,7 +1107,7 @@ export default function App() {
               Quick Links
             </div>
             {[
-              { label: "Portfolio", action: () => scrollTo("work") },
+              { label: "Projects", action: () => scrollTo("work") },
               { label: "About & Experience", action: () => scrollTo("about") },
               { label: "Little World", action: handleOpenLittleWorld },
               { label: "Resume / CV", action: handleOpenResume },
@@ -1139,6 +1190,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        </div>
       </footer>
 
       {/* ── Project Case Study Modal ── */}
@@ -1148,7 +1200,7 @@ export default function App() {
           onClick={() => setSelectedProject(null)}
         >
           <div
-            className={`w-full max-w-2xl rounded-2xl border overflow-hidden shadow-2xl ${cardBg}`}
+            className={`w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border shadow-2xl ${cardBg}`}
             onClick={(e) => e.stopPropagation()}
           >
             {selectedProject.id === "proj-3" || selectedProject.name.toLowerCase().includes("marketpilot") ? (

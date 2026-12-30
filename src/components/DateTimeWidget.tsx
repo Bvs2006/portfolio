@@ -1,43 +1,47 @@
 import { useState, useEffect } from "react";
 
-export default function DateTimeWidget({ email, isDark = true }: { email: string; isDark?: boolean }) {
-  const [time, setTime] = useState<Date>(new Date());
+export default function DateTimeWidget({
+  email,
+  isDark = false,
+}: {
+  email: string;
+  isDark?: boolean;
+}) {
+  const [now, setNow] = useState<Date>(() => new Date());
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const dateFormatted = time.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+  const localZone =
+    typeof Intl !== "undefined"
+      ? Intl.DateTimeFormat().resolvedOptions().timeZone
+      : "Local Time";
 
-  const timeFormatted = time.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
-
-  const istTimeStr = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  }).format(time);
-
-  const istDateStr = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Kolkata",
+  const localDate = now.toLocaleDateString(undefined, {
     weekday: "short",
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).format(time);
+  });
+
+  const localTime = now.toLocaleTimeString(undefined, {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+
+  const istTime = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(now);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(email);
@@ -46,198 +50,73 @@ export default function DateTimeWidget({ email, isDark = true }: { email: string
   };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        bottom: "1.5rem",
-        right: "1.5rem",
-        zIndex: 50,
-        fontFamily: "'JetBrains Mono', monospace",
-      }}
-    >
-      {/* Popover Card */}
+    <div className="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 font-mono">
       {isOpen && (
         <div
-          style={{
-            position: "absolute",
-            bottom: "calc(100% + 14px)",
-            right: 0,
-            width: "min(320px, calc(100vw - 2rem))",
-            maxWidth: "calc(100vw - 2rem)",
-            background: isDark ? "rgba(8, 20, 16, 0.94)" : "rgba(255, 255, 255, 0.95)",
-            backdropFilter: "blur(24px)",
-            WebkitBackdropFilter: "blur(24px)",
-            border: `1px solid ${isDark ? "rgba(52, 211, 153, 0.35)" : "rgba(16, 185, 129, 0.2)"}`,
-            borderRadius: "24px",
-            padding: "1.4rem",
-            boxShadow: isDark
-              ? "0 25px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(16, 185, 129, 0.2)"
-              : "0 25px 60px rgba(16, 185, 129, 0.15), 0 0 25px rgba(16, 185, 129, 0.08)",
-            animation: "widgetPop 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-            display: "flex",
-            flexDirection: "column",
-            gap: "1rem",
-          }}
+          className={`absolute bottom-[calc(100%+10px)] right-0 w-[min(280px,calc(100vw-24px))] rounded-2xl border p-4 shadow-2xl backdrop-blur-md space-y-3 ${
+            isDark
+              ? "border-zinc-800 bg-[#111113]/95 text-zinc-100"
+              : "border-zinc-300 bg-white/95 text-zinc-900"
+          }`}
         >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `1px solid ${isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)"}`, paddingBottom: "0.65rem" }}>
-            <span style={{ fontSize: "0.65rem", color: isDark ? "#6ee7b7" : "#047857", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, display: "flex", alignItems: "center", gap: "6px" }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#34d399", boxShadow: "0 0 8px #34d399" }} />
-              Live System Status
+          <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+            <span className="text-[10px] uppercase tracking-wider text-orange-500 font-semibold">
+              Your Local Time
             </span>
-            <button
-              onClick={() => setIsOpen(false)}
-              style={{ background: "none", border: "none", color: isDark ? "#a1a1aa" : "#64748b", cursor: "pointer", fontSize: "0.9rem", padding: "0 4px" }}
-              aria-label="Close status"
-            >
-              ✕
-            </button>
+            <span className="text-[10px] text-zinc-500 truncate max-w-[140px]">
+              {localZone}
+            </span>
           </div>
 
-          {/* Srujith's Time in India */}
-          <div style={{ background: isDark ? "rgba(52, 211, 153, 0.05)" : "rgba(16, 185, 129, 0.04)", borderRadius: "14px", padding: "0.85rem", border: `1px solid ${isDark ? "rgba(52, 211, 153, 0.15)" : "rgba(16, 185, 129, 0.1)"}` }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.3rem" }}>
-              <span style={{ fontSize: "0.62rem", color: isDark ? "#a1a1aa" : "#64748b", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 }}>
-                Base: India (IST)
-              </span>
-              <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "0.6rem", color: "#34d399", fontWeight: 600 }}>
-                <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#34d399", boxShadow: "0 0 8px #34d399" }} />
-                Online & Available
-              </span>
-            </div>
-            <p style={{ fontSize: "1.25rem", fontWeight: 800, color: isDark ? "#ffffff" : "#0f172a", margin: 0, fontFamily: "'Outfit', sans-serif", letterSpacing: "-0.01em" }}>
-              {istTimeStr}
-            </p>
-            <p style={{ fontSize: "0.65rem", color: isDark ? "#64748b" : "#94a3b8", margin: "2px 0 0 0" }}>
-              {istDateStr}
-            </p>
+          <div>
+            <div className="text-lg font-bold tracking-tight">{localTime}</div>
+            <div className="text-[11px] text-zinc-500">{localDate}</div>
           </div>
 
-          {/* Device Clock */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 4px", fontSize: "0.68rem", color: isDark ? "#a1a1aa" : "#64748b" }}>
-            <span>Your Device Clock:</span>
-            <span style={{ fontWeight: 600, color: isDark ? "#e2e8f0" : "#0f172a" }}>{timeFormatted}</span>
+          <div
+            className={`rounded-xl border px-3 py-2 text-[11px] flex items-center justify-between ${
+              isDark
+                ? "border-zinc-800 bg-zinc-900/70 text-zinc-300"
+                : "border-zinc-200 bg-zinc-50 text-zinc-700"
+            }`}
+          >
+            <span>My Time (IST)</span>
+            <span className="font-semibold text-orange-600 dark:text-orange-400">
+              {istTime}
+            </span>
           </div>
 
-          {/* Availability Status */}
-          <div style={{ background: isDark ? "rgba(16, 185, 129, 0.08)" : "rgba(16, 185, 129, 0.08)", border: `1px solid ${isDark ? "rgba(52, 211, 153, 0.3)" : "rgba(16, 185, 129, 0.3)"}`, borderRadius: "12px", padding: "0.75rem 0.9rem" }}>
-            <p style={{ fontSize: "0.68rem", color: isDark ? "#34d399" : "#047857", margin: 0, fontWeight: 700, display: "flex", alignItems: "center", gap: "6px" }}>
-              <span>🚀</span> Open for Internships & Projects
-            </p>
-            <p style={{ fontSize: "0.62rem", color: isDark ? "#a1a1aa" : "#64748b", margin: "4px 0 0 0", fontFamily: "'Inter', sans-serif" }}>
-              Available for Full-Stack, AI/ML & Systems Engineering.
-            </p>
-          </div>
-
-          {/* Actions */}
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button
-              onClick={handleCopyEmail}
-              style={{
-                flex: 1,
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.68rem",
-                letterSpacing: "0.05em",
-                background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
-                color: "#ffffff",
-                border: "none",
-                borderRadius: "10px",
-                padding: "0.7rem 0.5rem",
-                cursor: "pointer",
-                transition: "all 0.2s",
-                fontWeight: 600,
-                boxShadow: copied ? "0 0 15px rgba(52, 211, 153, 0.6)" : "0 4px 15px rgba(16, 185, 129, 0.35)",
-              }}
-            >
-              {copied ? "Copied Email! ✓" : "Copy Email"}
-            </button>
-            <a
-              href={`mailto:${email}`}
-              style={{
-                fontFamily: "'JetBrains Mono', monospace",
-                fontSize: "0.68rem",
-                letterSpacing: "0.05em",
-                background: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.04)",
-                color: isDark ? "#ffffff" : "#0f172a",
-                border: `1px solid ${isDark ? "rgba(52, 211, 153, 0.3)" : "rgba(0, 0, 0, 0.12)"}`,
-                borderRadius: "10px",
-                padding: "0.7rem 0.85rem",
-                textDecoration: "none",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                transition: "all 0.2s",
-                fontWeight: 600,
-              }}
-            >
-              Send Mail ↗
-            </a>
-          </div>
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className={`w-full rounded-xl px-3 py-2 text-xs font-sans font-medium transition cursor-pointer ${
+              isDark
+                ? "bg-white text-black hover:bg-zinc-200"
+                : "bg-black text-white hover:bg-zinc-800"
+            }`}
+          >
+            {copied ? "✓ Email Copied" : `Copy ${email}`}
+          </button>
         </div>
       )}
 
-      {/* Floating Button */}
+      {/* Compact Live Clock Pill (Orange) */}
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.75rem",
-          background: isDark ? "rgba(8, 20, 16, 0.9)" : "rgba(255, 255, 255, 0.92)",
-          backdropFilter: "blur(18px)",
-          WebkitBackdropFilter: "blur(18px)",
-          color: isDark ? "#f1f0f7" : "#0f172a",
-          border: `1px solid ${isOpen ? "#34d399" : isDark ? "rgba(52, 211, 153, 0.4)" : "rgba(16, 185, 129, 0.25)"}`,
-          borderRadius: "999px",
-          padding: "0.65rem 1.35rem",
-          boxShadow: isOpen
-            ? "0 10px 30px rgba(16, 185, 129, 0.45), 0 0 20px rgba(52, 211, 153, 0.3)"
-            : isDark
-            ? "0 8px 25px rgba(0, 0, 0, 0.5), 0 0 15px rgba(16, 185, 129, 0.2)"
-            : "0 8px 25px rgba(16, 185, 129, 0.15)",
-          cursor: "pointer",
-          transition: "all 0.25s cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
+        type="button"
+        onClick={() => setIsOpen((v) => !v)}
+        title={`Local time (${localZone})`}
+        aria-label="Toggle local time and date details"
+        className="flex items-center gap-2 rounded-2xl border border-orange-400/70 bg-[#f95738] px-3 py-2 sm:px-3.5 sm:py-2.5 text-white shadow-lg hover:bg-[#ea4c2d] transition cursor-pointer"
       >
-        <span style={{ position: "relative", display: "flex", height: 9, width: 9 }}>
-          <span
-            style={{
-              position: "absolute",
-              height: "100%",
-              width: "100%",
-              borderRadius: "50%",
-              background: "#34d399",
-              opacity: 0.75,
-              animation: "ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite",
-            }}
-          />
-          <span
-            style={{
-              position: "relative",
-              borderRadius: "50%",
-              height: 9,
-              width: 9,
-              background: "#34d399",
-              boxShadow: "0 0 8px #34d399",
-            }}
-          />
-        </span>
-
-        <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.04em" }}>
-          <span style={{ color: isDark ? "#a1a1aa" : "#64748b" }}>{dateFormatted}</span>
-          <span style={{ color: isDark ? "#475569" : "#cbd5e1" }}>·</span>
-          <span style={{ color: isDark ? "#ffffff" : "#0f172a", fontWeight: 700 }}>{timeFormatted}</span>
+        <span className="h-2 w-2 rounded-full bg-white animate-pulse shrink-0" />
+        <div className="text-left leading-tight">
+          <div className="text-[11px] sm:text-xs font-semibold tabular-nums text-white">
+            {localTime}
+          </div>
+          <div className="text-[9px] sm:text-[10px] text-white/85">
+            {localDate}
+          </div>
         </div>
-
-        <span
-          style={{
-            fontSize: "0.68rem",
-            color: isDark ? "#6ee7b7" : "#047857",
-            transition: "transform 0.2s",
-            transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
-          }}
-        >
-          ▲
-        </span>
       </button>
     </div>
   );

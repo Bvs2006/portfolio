@@ -8,6 +8,7 @@ import ResumeModal from "./components/ResumeModal";
 import MarketPilotDemo from "./components/MarketPilotDemo";
 import SkillIcon from "./components/SkillIcon";
 import AvatarGuideBot from "./components/AvatarGuideBot";
+import DateTimeWidget from "./components/DateTimeWidget";
 
 function isLittleWorldRoute(): boolean {
   if (typeof window === "undefined") return false;
@@ -1670,6 +1671,11 @@ export default function App() {
 
       {/* ── 3D Avatar Guide Bot (bottom-left, moves per section) ── */}
       {!showLittleWorld && !showResume && <AvatarGuideBot isDark={isDark} />}
+
+      {/* ── Live Visitor Time & Date Widget (bottom-right) ── */}
+      {!showLittleWorld && !showResume && (
+        <DateTimeWidget email={personalInfo.email} isDark={isDark} />
+      )}
 
       {/* ── Little World Overhead Room Experience ── */}
       <LittleWorld

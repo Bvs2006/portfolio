@@ -1080,6 +1080,205 @@ export default function App() {
         </div>
       </section>
 
+      {/* 3.5 AI RESEARCH ROADMAP (BEFORE CONTACT) */}
+      <section id="roadmap" className="relative z-10 mx-auto max-w-[1240px] px-4 py-10 sm:px-6">
+        <div
+          className={`rounded-3xl border overflow-hidden ${
+            isDark
+              ? "border-zinc-800 bg-[#111113] text-zinc-100"
+              : "border-orange-200/80 bg-[#fffaf5] text-zinc-950"
+          }`}
+        >
+          {/* Top Scenic Header + Orange Mountain Trail SVG */}
+          <div
+            className={`relative grid grid-cols-1 lg:grid-cols-12 items-center border-b ${
+              isDark ? "border-zinc-800" : "border-orange-200/70"
+            }`}
+          >
+            <div className="lg:col-span-7 p-6 sm:p-10 space-y-3 relative z-10">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-orange-500" />
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-orange-600 dark:text-orange-400 font-semibold">
+                  THE COURSE / WHAT LIES AHEAD
+                </span>
+              </div>
+
+              <h2 className="font-editorial text-4xl sm:text-5xl font-semibold leading-[1.05] tracking-tight">
+                The Road to{" "}
+                <span className="italic text-[#f95738]">AI Inquiry</span>
+              </h2>
+
+              <p className={`text-sm sm:text-base max-w-xl leading-relaxed ${mutedText}`}>
+                A course for the years ahead to lay strong foundations, publish meaningful
+                research, and grow into a high-impact engineer.
+              </p>
+            </div>
+
+            {/* Minimalist Orange / Black / White Mountain Trail Illustration */}
+            <div className="lg:col-span-5 h-44 sm:h-52 lg:h-full relative overflow-hidden">
+              <svg
+                viewBox="0 0 420 220"
+                preserveAspectRatio="xMidYMax slice"
+                className="h-full w-full"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={isDark ? "#27272a" : "#fed7aa"} />
+                    <stop offset="100%" stopColor={isDark ? "#111113" : "#ffedd5"} />
+                  </linearGradient>
+                  <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={isDark ? "#ea580c" : "#f97316"} stopOpacity="0.85" />
+                    <stop offset="100%" stopColor={isDark ? "#18181b" : "#fb923c"} stopOpacity="0.35" />
+                  </linearGradient>
+                </defs>
+                {/* Soft Sun Glow */}
+                <circle
+                  cx="320"
+                  cy="68"
+                  r="48"
+                  fill={isDark ? "rgba(249,115,22,0.16)" : "rgba(249,115,22,0.2)"}
+                />
+                {/* Back Ridge */}
+                <path
+                  d="M0 190 Q95 140 185 158 T320 68 L420 128 L420 220 L0 220 Z"
+                  fill="url(#hillBack)"
+                />
+                {/* Front Ridge */}
+                <path
+                  d="M40 220 Q155 155 245 170 T420 115 L420 220 Z"
+                  fill="url(#hillFront)"
+                />
+                {/* Winding Road to Summit */}
+                <path
+                  d="M165 218 C220 190, 295 182, 275 154 C258 132, 325 118, 318 76"
+                  fill="none"
+                  stroke={isDark ? "#ffffff" : "#fffaf5"}
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  opacity="0.92"
+                />
+                {/* Summit Flag */}
+                <line
+                  x1="320"
+                  y1="68"
+                  x2="320"
+                  y2="34"
+                  stroke={isDark ? "#ffffff" : "#18181b"}
+                  strokeWidth="2.5"
+                />
+                <path d="M320 35 L344 42 L320 49 Z" fill="#f95738" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Bottom 4-Stage Future Goal Roadmap */}
+          <div className="p-6 sm:p-10">
+            <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {/* Connecting Horizontal Line (Desktop) */}
+              <div
+                aria-hidden="true"
+                className={`hidden lg:block absolute top-4 left-6 right-6 h-px ${
+                  isDark ? "bg-zinc-800" : "bg-orange-200"
+                }`}
+              />
+
+              {[
+                {
+                  act: "STAGE 01 / 2024–2028",
+                  title: "B.Tech in AI & ML",
+                  sub: "Aditya University",
+                  desc: "Mastering core computer science, machine learning foundations, algorithms, and full-stack software engineering.",
+                  active: true,
+                },
+                {
+                  act: "STAGE 02 / RESEARCH",
+                  title: "AI Research & Papers",
+                  sub: "Original Inquiry",
+                  desc: "Investigating open problems, running rigorous experiments, and publishing peer-reviewed AI research papers.",
+                  active: false,
+                },
+                {
+                  act: "STAGE 03 / EXPERIENCE",
+                  title: "Industry Internships",
+                  sub: "Production Software",
+                  desc: "Collaborating with engineering teams to design, test, and ship scalable products used by real users.",
+                  active: false,
+                },
+                {
+                  act: "STAGE 04 / FUTURE GOAL",
+                  title: "Software & Systems Engineer",
+                  sub: "Full-Time Career",
+                  desc: "Stepping into a high-impact engineering role, building resilient technology at scale, and growing as a leader.",
+                  active: false,
+                },
+              ].map((step) => (
+                <div key={step.act} className="relative flex flex-col gap-3">
+                  {/* Timeline Node */}
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`relative z-10 h-8 w-8 rounded-full border-2 flex items-center justify-center ${
+                        step.active
+                          ? "border-[#f95738] bg-[#f95738]/15"
+                          : isDark
+                          ? "border-zinc-700 bg-[#111113]"
+                          : "border-orange-300 bg-[#fffaf5]"
+                      }`}
+                    >
+                      <span
+                        className={`h-3 w-3 rounded-full ${
+                          step.active
+                            ? "bg-[#f95738]"
+                            : isDark
+                            ? "bg-zinc-600"
+                            : "bg-orange-200"
+                        }`}
+                      />
+                    </div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-orange-600 dark:text-orange-400 font-semibold">
+                      {step.act}
+                    </span>
+                  </div>
+
+                  {/* Act Card */}
+                  <div
+                    className={`flex-1 rounded-2xl border p-5 transition ${
+                      step.active
+                        ? isDark
+                          ? "border-orange-500/45 bg-[#1b110c]"
+                          : "border-orange-300 bg-white shadow-sm"
+                        : isDark
+                        ? "border-zinc-800 bg-[#161618]"
+                        : "border-orange-200/70 bg-white/75"
+                    }`}
+                  >
+                    <h3 className="font-editorial text-2xl font-semibold leading-tight">
+                      {step.title}
+                    </h3>
+                    <div className={`text-xs font-medium mt-1 ${isDark ? "text-orange-300" : "text-orange-700"}`}>
+                      {step.sub}
+                    </div>
+                    <p className={`text-xs mt-2.5 leading-relaxed ${mutedText}`}>
+                      {step.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer Motto */}
+            <div className="mt-8 flex items-center gap-4">
+              <span className={`h-px flex-1 ${isDark ? "bg-zinc-800" : "bg-orange-200"}`} />
+              <span className="text-xs text-[#f95738]">✦</span>
+              <span className={`h-px flex-1 ${isDark ? "bg-zinc-800" : "bg-orange-200"}`} />
+            </div>
+            <p className="mt-4 text-center font-editorial italic text-xl sm:text-2xl text-[#f95738]">
+              Learn → Research → Ship → Lead
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* 4. MINIMALIST FOOTER */}
       <footer
         id="contact"
